@@ -7,7 +7,8 @@ import { BookingCard } from '../../components/BookingCard';
 import { TopBar } from '../../components/Menu';
 import { ReportButton } from '../../components/ReportButton';
 import { hasBookingApp, type Booking } from '../../lib/bookings';
-import { channelName, phoneDigits, type Conversation, type Message } from '../../lib/chat';
+import { channelName, findPhones, firstWhatsApp, phoneDigits, whatsappLink, type Conversation, type Message } from '../../lib/chat';
+import { FOUNDERS_PREVIEW } from '../../lib/preview';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 import { customerName, listingName } from '../../lib/names';
@@ -17,7 +18,7 @@ import { PinLoader } from '../../components/PinLoader';
 type Conv = Conversation & {
   services: { title: string; listed_as?: string | null } | null;
   customer: { display_name: string; screen_name: string } | null;
-  merchant: { display_name: string } | null;
+  merchant: { display_name: string; public_phone: string | null } | null;
 };
 const when = (iso: string) => new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const markRead = (id: string) => { supabase.rpc('mark_conversation_read', { p_conv: id }).then(() => {}); };
@@ -50,7 +51,7 @@ export default function Chat() {
   useEffect(() => {
     if (!uid) return;
     supabase.from('conversations')
-      .select('*,services(title,listed_as),customer:profiles!customer_id(display_name,screen_name),merchant:profiles!merchant_id(display_name)')
+      .select('*,services(title,listed_as),customer:profiles!customer_id(display_name,screen_name),merchant:profiles!merchant_id(display_name,public_phone)')
       .eq('id', id).single()
       .then(({ data, error }) => {
         if (!data) return setErr(error?.message ?? 'Conversation not found.');
@@ -94,6 +95,11 @@ export default function Chat() {
   const iAmMerchant = !!c && c.merchant_id === uid;
   const other = c ? (iAmMerchant ? customerName(c.customer, c.customer_as_business) : listingName(c.services?.listed_as, c.merchant?.display_name, 'Merchant')) : '';
   const otherId = c ? (iAmMerchant ? c.customer_id : c.merchant_id) : '';
+  // Call / WhatsApp (owner 2026-11-28): only right under a message where the OTHER person typed a phone number
+  // (the listing's note form adds "My number: ..." to the first message). Nothing at the top of the chat.
+  const showNumbers = !!c && !blocked && !FOUNDERS_PREVIEW;
+  const me = c ? (iAmMerchant ? listingName(c.services?.listed_as, c.merchant?.display_name, 'Servly') : customerName(c.customer, c.customer_as_business)) : '';
+  const waText = c ? firstWhatsApp({ iAmMerchant, me, them: other, listing: c.services?.title ?? 'your listing' }) : '';
 
   // Block / unblock the other person: blocked people can't message or book you (enforced by the database).
   useEffect(() => {
@@ -141,18 +147,6 @@ export default function Chat() {
                 </View>
               )}
               {blocked && <Text style={{ color: colors.red, fontWeight: '700' }}>You blocked {other}. They can't message you or send you bookings.</Text>}
-              {iAmMerchant && !!c.contact && (
-                <View style={ui.row}>
-                  <Pressable style={[ui.btn, ui.outline, { flex: 1, height: 44, flexDirection: 'row', gap: 6 }]} onPress={() => Linking.openURL(`tel:+${phoneDigits(c.contact!)}`)}>
-                    <Ionicons name="call-outline" size={18} color={colors.blue} />
-                    <Text style={[ui.btnText, { color: colors.ink }]}>Call {c.contact}</Text>
-                  </Pressable>
-                  <Pressable style={[ui.btn, ui.outline, { flex: 1, height: 44, flexDirection: 'row', gap: 6 }]} onPress={() => Linking.openURL(`https://wa.me/${phoneDigits(c.contact!)}`)}>
-                    <Ionicons name="logo-whatsapp" size={18} color={colors.blue} />
-                    <Text style={[ui.btnText, { color: colors.ink }]}>WhatsApp</Text>
-                  </Pressable>
-                </View>
-              )}
               {iAmMerchant && !removedTitle && (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {canBook && (
@@ -230,6 +224,21 @@ export default function Chat() {
               }}>
                 <Text style={{ color: mine ? '#fff' : colors.ink, fontSize: 16, lineHeight: 22 }}>{m.body}</Text>
                 <Text style={{ color: mine ? '#DCEBF8' : colors.muted, fontSize: 11, marginTop: 4, textAlign: 'right' }}>{when(m.created_at)}</Text>
+                {!mine && showNumbers && findPhones(m.body).map((n) => (
+                  <View key={n} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                    <Pressable onPress={() => Linking.openURL(`tel:+${phoneDigits(n)}`)} accessibilityLabel={`Call ${n}`}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 18, backgroundColor: colors.blue }}>
+                      <Ionicons name="call" size={15} color="#fff" />
+                      <Text style={{ color: '#fff', fontWeight: '700' }}>Call</Text>
+                    </Pressable>
+                    <Pressable onPress={() => Linking.openURL(whatsappLink(n, waText))} accessibilityLabel={`WhatsApp ${n}`}
+                      accessibilityHint="Opens WhatsApp with a first message ready. Tap the phone icon there for a WhatsApp call."
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 18, borderWidth: 1, borderColor: '#25A244', backgroundColor: '#fff' }}>
+                      <Ionicons name="logo-whatsapp" size={15} color="#25A244" />
+                      <Text style={{ color: colors.ink, fontWeight: '700' }}>WhatsApp</Text>
+                    </Pressable>
+                  </View>
+                ))}
               </View>
             );
           })}

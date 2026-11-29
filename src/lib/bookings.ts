@@ -30,6 +30,23 @@ export function bookingWhen(iso: string) { const a = antigua(iso); return `${boo
 
 export const isPast = (b: Booking) => new Date(b.starts_at).getTime() <= Date.now();
 
+// One number per Antigua calendar day (2027-01-04 -> 20270004; months count from 0, like DateTimePicker).
+export const dayKey = (y: number, m: number, d: number) => y * 10000 + m * 100 + d;
+export const dayKeyOf = (iso: string) => { const a = antigua(iso); return dayKey(a.y, a.m, a.d); };
+
+// Bookings that still hold the merchant's time: confirmed, or waiting for the customer and not yet past.
+type Holds = { starts_at: string; status: Booking['status'] };
+export const holdsTime = (b: Holds, now = Date.now()) =>
+  b.status === 'confirmed' || (b.status === 'pending' && new Date(b.starts_at).getTime() > now);
+
+// The merchant's other bookings on the same Antigua day, in time order (owner 2026-11-28: one calendar for
+// all of a merchant's listings, so booking a portrait on an event day warns first).
+export function sameDay<T extends Holds>(list: T[], startsAt: string, now = Date.now()): T[] {
+  const k = dayKeyOf(startsAt);
+  return list.filter((b) => holdsTime(b, now) && dayKeyOf(b.starts_at) === k)
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+}
+
 // Status label and colour, from the point of view of the person looking.
 export function statusInfo(b: Booking, iAmMerchant: boolean) {
   if (b.status === 'pending') return isPast(b)

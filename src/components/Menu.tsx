@@ -8,6 +8,7 @@ import { LogoTip } from './LogoTip';
 import { hasBookingApp } from '../lib/bookings';
 import { isUnread, type Conversation } from '../lib/chat';
 import { forgetThisDevice } from '../lib/push';
+import { forgetAccount, savedAccounts } from '../lib/accounts';
 import { setMode, useMode } from '../lib/mode';
 import { useSession } from '../lib/session';
 import { supabase } from '../lib/supabase';
@@ -27,6 +28,7 @@ export function MenuButton() {
   const [hasBooking, setHasBooking] = useState(false);
   const [hasListings, setHasListings] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [savedAdmin, setSavedAdmin] = useState(false); // an admin account is saved on this device (Switch account)
 
   useFocusEffect(useCallback(() => {
     if (!uid) return;
@@ -45,6 +47,7 @@ export function MenuButton() {
     hasBookingApp().then(setHasBooking);
     // The owner's dashboard shows only for admins (you add yourself in SQL).
     supabase.rpc('is_admin').then(({ data }) => setIsAdmin(!!data));
+    savedAccounts().then((l) => setSavedAdmin(l.some((a) => a.admin)));
   }, [uid, mode]));
 
   if (!session) return null;
@@ -79,6 +82,7 @@ export function MenuButton() {
     if (router.canDismiss()) router.dismissAll();
     router.replace('/');
     await forgetThisDevice();
+    if (uid) await forgetAccount(uid); // logging out also removes it from Switch account
     await supabase.auth.signOut();
   }
 
@@ -92,6 +96,7 @@ export function MenuButton() {
     { label: 'Account', path: '/account', onPress: () => go('/account') },
     ...(merchant ? [{ label: 'Contact support', hint: 'Billing or other problems', path: '/support', onPress: () => go('/support') }] : []),
     ...(isAdmin ? [{ label: 'Admin', hint: 'Plans, support and reports', path: '/admin', onPress: () => go('/admin' as Href) }] : []),
+    ...(isAdmin || savedAdmin ? [{ label: 'Switch account', hint: 'Admin and your business, no log out', path: '/accounts', onPress: () => go('/accounts' as Href) }] : []),
   ];
 
   return (

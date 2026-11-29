@@ -11,7 +11,8 @@ const SLOTS = Array.from({ length: 27 }, (_, i) => ({ h: 7 + Math.floor(i / 2), 
 const WEEK = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 // Servly-styled calendar + time slots. Past days and times are greyed out. dateOnly hides the time slots.
-export function DateTimePicker({ value, onChange, dateOnly = false }: { value: Pick; onChange: (v: Pick) => void; dateOnly?: boolean }) {
+// busyDays (dayKey numbers from lib/bookings) puts a small red dot under days that already have a booking.
+export function DateTimePicker({ value, onChange, dateOnly = false, busyDays }: { value: Pick; onChange: (v: Pick) => void; dateOnly?: boolean; busyDays?: Set<number> }) {
   const now = antigua(new Date());
   const [view, setView] = useState({ y: value?.y ?? now.y, m: value?.m ?? now.m });
   const first = new Date(Date.UTC(view.y, view.m, 1)).getUTCDay();
@@ -45,18 +46,26 @@ export function DateTimePicker({ value, onChange, dateOnly = false }: { value: P
           const k = key(view.y, view.m, d);
           const past = k < today;
           const on = k === pickedDay;
+          const busy = !past && !!busyDays?.has(k);
           return (
             <View key={k} style={{ width: `${100 / 7}%`, height: 44, alignItems: 'center', justifyContent: 'center' }}>
               <Pressable disabled={past} onPress={() => onChange({ y: view.y, m: view.m, d, h: value?.h ?? -1, min: value?.min ?? 0 })}
-                accessibilityLabel={`${d} ${MONTHS[view.m]}`}
+                accessibilityLabel={`${d} ${MONTHS[view.m]}${busy ? ', you have a booking' : ''}`}
                 style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center',
                   backgroundColor: on ? colors.blue : 'transparent', borderWidth: k === today && !on ? 2 : 0, borderColor: colors.gold }}>
                 <Text style={{ fontSize: 15, fontWeight: on ? '800' : '600', color: on ? '#fff' : past ? colors.border : colors.ink }}>{d}</Text>
+                {busy && <View style={{ position: 'absolute', bottom: 4, width: 5, height: 5, borderRadius: 3, backgroundColor: on ? '#fff' : colors.red }} />}
               </Pressable>
             </View>
           );
         })}
       </View>
+      {!!busyDays?.size && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: -6 }}>
+          <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: colors.red }} />
+          <Text style={{ color: colors.muted, fontSize: 13 }}>You already have a booking that day</Text>
+        </View>
+      )}
 
       {value && !dateOnly && (
         <View style={{ gap: 8 }}>

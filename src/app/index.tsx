@@ -118,6 +118,8 @@ export default function Home() {
     }
   }
   const search = () => { setTyping(false); run(f, true); };
+  // A real search is showing (2+ letters, or a Parish/Village), not the everything-list of browsing.
+  const searching = query.q.trim().length >= 2 || !!query.city.trim() || !!query.village.trim();
   const clear = () => setF(EMPTY); // the live search above then shows everything again
   const filtered = !!(query.q || query.city || query.village); // the results shown are a search, not everything
   const screenW = useWindowDimensions().width;
@@ -190,7 +192,10 @@ export default function Home() {
   const results = (
     <>
         <View ref={listRef} collapsable={false} onLayout={(e) => { resultsY.current = e.nativeEvent.layout.y; }} style={{ gap: 12 }}>
-          {rows && <Text style={ui.muted}>{rows.length} {rows.length === 1 ? 'service' : 'services'} found</Text>}
+          {/* Only while searching (owner 2026-11-28): browsing Home never says how many listings Servly has. */}
+          {rows && searching && rows.length > 0 && (
+            <Text style={ui.muted}>{rows.length}{hasMore ? '+' : ''} {rows.length === 1 && !hasMore ? 'service' : 'services'} found</Text>
+          )}
           {rows?.length === 0 && (
             <View style={[ui.card, { borderColor: colors.red, borderWidth: 2 }]}>
               <Text style={ui.muted}>No services found. Check the spelling, or delete a few letters to see more.</Text>

@@ -11,6 +11,9 @@ import { PinLoader } from '../components/PinLoader';
 import { introDone } from '../lib/intro';
 import '../lib/authLink'; // starts listening for password reset links as soon as the app opens
 import { withCrashReporting } from '../lib/crash'; // Sentry (off until the DSN is set)
+import { keepSavedAccountsFresh } from '../lib/accounts';
+
+keepSavedAccountsFresh(); // Switch account: keep the saved logins current (admins only use it)
 
 let splashPlayed = false; // the opening animation plays once per app launch
 
