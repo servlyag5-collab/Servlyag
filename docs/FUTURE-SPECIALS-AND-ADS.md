@@ -1,0 +1,64 @@
+# Specials and advertising: future plan (AFTER LAUNCH, NOT BUILT)
+
+Agreed with the owner on 2026-11-29. Nothing here is built. Building it needs database changes: ask the owner first.
+Order after launch: Jobs board, then Specials, then Advertising spots (once Servly has visitor numbers to show).
+
+## The two products (kept apart on purpose)
+
+Specials are cheap and easy for every merchant. Advertising spots are where the bigger money is, sold to big companies.
+They must never look alike, or a big company would pay for a special instead of an advert.
+
+| | Special | Advertising spot |
+|---|---|---|
+| For | Merchants with a Servly listing | Big companies, brands, events (they don't need a listing) |
+| Must be | A real deal on THAT listing's own service, with an end date | A brand, product, event or campaign (within the rules) |
+| Shows | Listing page chip, "Special" tag on the Home card, and (higher level) a normal-size card in the Specials row | Big, exclusive spots: wide banner on Home under the hero, top of search for chosen words; later the opening screen or a notification to people who opted in |
+| Size | Same as a normal listing card | Full width, much bigger |
+| Links | Only "Ask about this offer" (a note to the merchant) | Their website, WhatsApp or ticket page |
+| How many | Many; they take turns in the Specials row, one per business | 1-2 per spot per week |
+| Bought | In the app / website by the merchant (Checkout) | Sold by the owner directly, with a contract and invoice (no app button) |
+| Price | EC$10 / month, or EC$25 / month with the Specials row | About EC$200-300 / week |
+
+A special can never get a banner, an outside link or a top-of-search spot. An advertising spot can never be bought
+with a self-serve button. That is what stops a big company paying EC$10 to advertise.
+
+## Specials
+
+**Prices (owner 2026-11-29: low so it feels easy to say yes):**
+- **EC$10 / month:** the special chip on the listing page + a small gold "Special" tag on the listing's Home card.
+- **EC$25 / month:** the same, plus a card in the **Specials row** on Home (e.g. "This week's specials").
+- **Business plan:** 1 free special a month (owner's choice C, 2026-11-29).
+
+**Customers:**
+- Listing page, beside the rating/price (the empty space next to the stars): a gold chip with a tag icon and the
+  merchant's own title ("Christmas special", "Carnival nails special") and "Ends 24 Dec".
+- It glows softly 3 times when the page opens, then stays still (like the Home sun). Not non-stop: motion starting
+  grabs the eye (Abrams & Christ, 2003), but constant animation is ignored and feels annoying (Burke et al., 2005).
+  Reduce-motion phones show it still.
+- Tap: the offer full screen (offer image, short description, end date) and a button **"Ask about this offer"**, which
+  starts a note already saying "Hi, I'm interested in your Christmas special."
+- The end date always shows: offers with a deadline get used more as the deadline nears (Inman & McAlister, 1994).
+- Nothing says the merchant paid for it.
+
+**Merchants:**
+- Edit listing: **"Add a special offer · EC$10 / month"** -> title (about 30 characters), offer image (framed like other
+  photos), short description, end date, and a choice to also appear in the Specials row (EC$25) -> Checkout -> Pay -> live.
+- Ends by itself on the end date or when the paid month runs out; renew or swap in a new special.
+
+**Rules:**
+- One special per listing at a time; per LISTING, not per business.
+- Must be a deal on a service that listing offers; own image only; Report button and Admin hide work on specials.
+- Specials row: normal card size, one per business, takes turns fairly (like search turns).
+
+## Advertising spots
+- For big companies (phone companies, banks, drinks brands, event promoters), with or without a listing.
+- Spots (first ideas): wide Home banner under the hero; top of search for chosen words; later the opening screen and
+  opted-in notifications (Apple 4.5.4: marketing pushes only with opt-in).
+- About EC$200-300 a week, 1-2 advertisers per spot per week, sold by the owner with a contract and invoice. Selling
+  directly also avoids app-store billing.
+- Sales pitch: visitor numbers and Admin > Searches (what people look for, where).
+
+## Still to decide / check later
+- App-store billing for specials (a digital extra sold to merchants): follow the plan-payment decision.
+- ABST, if Servly ever has to charge it.
+- Ad content rules (what is not allowed) for the Terms.
