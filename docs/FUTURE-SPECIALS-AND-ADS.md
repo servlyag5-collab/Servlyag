@@ -1,7 +1,8 @@
 # Specials and advertising: future plan (AFTER LAUNCH, NOT BUILT)
 
 Agreed with the owner on 2026-11-29. Nothing here is built. Building it needs database changes: ask the owner first.
-Order after launch: Jobs board, then Specials, then Advertising spots (once Servly has visitor numbers to show).
+Order after launch (owner 2026-11-29): Jobs board, then Specials, then Tickets and event adverts built together (once Servly has
+visitor numbers to show). The owner researches the numbers after launch, then talks to ACB, then tickets are built.
 
 ## The two products (kept apart on purpose)
 
@@ -14,7 +15,7 @@ They must never look alike, or a big company would pay for a special instead of 
 | Must be | A real deal on THAT listing's own service, with an end date | A brand, product, event or campaign (within the rules) |
 | Shows | Listing page chip, "Special" tag on the Home card, and (higher level) a normal-size card in the Specials row | Big, exclusive spots: wide banner on Home under the hero, top of search for chosen words; later the opening screen or a notification to people who opted in |
 | Size | Same as a normal listing card | Full width, much bigger |
-| Links | Only "Ask about this offer" (a note to the merchant) | Their website, WhatsApp or ticket page |
+| Links | Only "Ask about this offer" (a note to the merchant) | Event ads: "Get tickets", bought inside Servly. Other ads: their website or WhatsApp |
 | How many | Many; they take turns in the Specials row, one per business | 1-2 per spot per week |
 | Bought | In the app / website by the merchant (Checkout) | Sold by the owner directly, with a contract and invoice (no app button) |
 | Price | EC$10 / month, or EC$25 / month with the Specials row | About EC$200-300 / week |
@@ -57,6 +58,17 @@ with a self-serve button. That is what stops a big company paying EC$10 to adver
 - About EC$200-300 a week, 1-2 advertisers per spot per week, sold by the owner with a contract and invoice. Selling
   directly also avoids app-store billing.
 - Sales pitch: visitor numbers and Admin > Searches (what people look for, where).
+
+## Event adverts sell tickets inside Servly (owner 2026-11-29)
+- A fête or event advert on Home has a **"Get tickets"** button. Everything happens in Servly: event page (flyer,
+  date, venue, lineup, ticket types such as Early bird / General / VIP, how many left), card payment on the Servly
+  payment page, the ticket in **My tickets** with a QR code that keeps changing (screenshots don't work), a **Scan**
+  mode for the promoter's staff at the gate (each ticket works once), live sales for the promoter, and payout after
+  the event minus a small per-ticket fee. Servly earns from the advert AND from every ticket.
+- Event tickets are a real-world service, so Apple/Google allow Servly's own card payments for them.
+- Before building (AFTER launch, after the owner has researched the numbers): ask ACB whether Servly may collect money
+  for promoters and pay them out, how refunds/chargebacks work if an event is cancelled, and what ticket fee leaves a
+  profit after their 4%.
 
 ## Still to decide / check later
 - App-store billing for specials (a digital extra sold to merchants): follow the plan-payment decision.
