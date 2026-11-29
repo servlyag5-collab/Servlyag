@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -69,6 +69,13 @@ export function ListingRow({ title, rows, ratings, layers = 1 }: { title: string
   const x = useRef(0);
   const [width, setWidth] = useState(0);
   const now = useNow(); // re-checks "Open" every minute while Home stays open
+  // New results (a search, Clear): start again at the first card. Otherwise a row swiped far along before
+  // stays at its old place, past the end of a shorter list, and looks empty (owner, 2026-11-29).
+  const ids = rows.map((r) => r.id).join(',');
+  useEffect(() => {
+    x.current = 0;
+    sc.current?.scrollTo({ x: 0, animated: false });
+  }, [ids]);
   // Move by as many whole cards as fit on screen, so a card edge always lines up on the left.
   const step = (dir: 1 | -1) => {
     const card = CARD_W + GAP;
