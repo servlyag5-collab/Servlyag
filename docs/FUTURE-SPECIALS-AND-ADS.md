@@ -70,6 +70,23 @@ with a self-serve button. That is what stops a big company paying EC$10 to adver
   for promoters and pay them out, how refunds/chargebacks work if an event is cancelled, and what ticket fee leaves a
   profit after their 4%.
 
+## Tickets are their own system; the advert is only a doorway (owner 2026-11-29)
+- Tickets (event pages, payment, My tickets, Scan, payouts) are separate from adverts. A paid Home banner is just one way
+  to reach an event page; others: search ("fete", "boat ride"), an Events list, the host's business profile, and a link
+  the host shares on WhatsApp/Instagram.
+- **"Host an event"** (☰ menu, anyone with an account), for small parties too, with no advert needed:
+  1. Flyer, name, date and time, venue.
+  2. Ticket types, prices and how many (e.g. General EC$50, 100 tickets).
+  3. Publish: a link to share, plus a place in search and the Events list.
+  4. On the night: Scan mode on the host's phone or a helper's.
+  5. Live sales; paid after the event.
+- Servly earns: small hosts = a small fee per ticket only; big promoters = the ticket fee PLUS the paid Home banner.
+- Why: fêtes, boat rides, brunches, church concerts and school fundraisers happen every weekend; many small hosts still
+  use paper tickets or bank transfers. It brings new people into Servly, who then find DJs, caterers and photographers.
+- Trust rules to plan: payouts only after the event; a limit on new hosts at first; an ID check before a first payout;
+  cancelled events refunded automatically from the held money. Same ACB questions (after launch), more important here
+  because of many payouts.
+
 ## Still to decide / check later
 - App-store billing for specials (a digital extra sold to merchants): follow the plan-payment decision.
 - ABST, if Servly ever has to charge it.
