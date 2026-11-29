@@ -4,11 +4,13 @@ import { DAYS, normalizeHours, openStatus, timeLabel, todayKey, useNow } from '.
 import { colors, ui } from '../lib/theme';
 
 // A listing's opening hours with a live "Open now / Closed now" line (Antigua time). Today is in bold.
-export function HoursCard({ hours: raw }: { hours: unknown }) {
+// away (v42): "Away · back on ..." replaces the Open now / Closed now line.
+export function HoursCard({ hours: raw, away = '' }: { hours: unknown; away?: string }) {
   const hours = normalizeHours(raw);
   const now = useNow();
   const status = openStatus(hours, now);
-  const [state, next] = status.label.split(' · '); // "Open now" + "closes at 5:00 PM"
+  const [state, next] = away ? away.split(' · ') : status.label.split(' · ');
+  const isOpen = !away && status.open; // "Open now" + "closes at 5:00 PM"
   const today = todayKey(now);
   return (
     <View style={[ui.card, { gap: 8 }]}>
@@ -17,10 +19,10 @@ export function HoursCard({ hours: raw }: { hours: unknown }) {
         <Text style={{ fontSize: 18, fontWeight: '800', color: colors.ink }}>Opening hours</Text>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: status.open ? colors.blue : colors.red }} />
+        <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: isOpen ? colors.blue : colors.red }} />
         {/* Open: "Open now" blue, closing time red. Closed: "Closed now" red, opening time grey. */}
-        <Text style={{ fontWeight: '700', color: status.open ? colors.blue : colors.red }}>
-          {state}{!!next && <>{' · '}<Text style={{ color: status.open ? colors.red : colors.muted }}>{next}</Text></>}
+        <Text style={{ fontWeight: '700', color: isOpen ? colors.blue : colors.red }}>
+          {state}{!!next && <>{' · '}<Text style={{ color: isOpen ? colors.red : colors.muted }}>{next}</Text></>}
         </Text>
       </View>
       {DAYS.map((d) => {

@@ -17,6 +17,8 @@ import { TopBar } from '../../components/Menu';
 import { PhoneToggle } from '../../components/PhoneToggle';
 import { PriceInput } from '../../components/PriceInput';
 import { HoursEditor } from '../../components/HoursEditor';
+import { AwayEditor } from '../../components/AwayEditor';
+import { antiguaToday, isAway } from '../../lib/away';
 import { DEFAULT_HOURS, hoursProblem, normalizeHours, type Hours } from '../../lib/hours';
 import { useMode } from '../../lib/mode';
 import { shrinkPhoto } from '../../lib/photos';
@@ -44,6 +46,7 @@ export default function EditListing() {
   const [priceFrom, setPriceFrom] = useState(false); // "From EC$..." starting price
   const [showHours, setShowHours] = useState(false); // opening hours switch (hours stay saved when off)
   const [hours, setHours] = useState<Hours>(DEFAULT_HOURS);
+  const [away, setAway] = useState({ on: false, back: '', note: '' }); // "On vacation / away" (v42)
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [removed, setRemoved] = useState<string[]>([]); // saved photos to delete on Save
   const [focus, setFocus] = useState<FocusMap>({}); // chosen part of each photo, by keyOf(photo)
@@ -57,7 +60,7 @@ export default function EditListing() {
   useEffect(() => {
     if (!uid) return;
     Promise.all([
-      supabase.from('services').select('title,description,tags,price,price_from,show_hours,hours,city,village,photos,photo_focus,listed_as').eq('id', id).eq('merchant_id', uid).is('deleted_at', null).maybeSingle(), // deleted listings (v35) can't be edited
+      supabase.from('services').select('title,description,tags,price,price_from,show_hours,hours,city,village,photos,photo_focus,listed_as,away,away_back,away_note').eq('id', id).eq('merchant_id', uid).is('deleted_at', null).maybeSingle(), // deleted listings (v35) can't be edited
       supabase.from('profiles').select('display_name,bio,show_phone').eq('id', uid).single(),
       supabase.rpc('my_phone'), // the real number is private; only its owner can read it
     ]).then(([s, p, ph]) => {
@@ -69,6 +72,9 @@ export default function EditListing() {
       setPriceFrom(!!s.data.price_from);
       setShowHours(!!s.data.show_hours);
       setHours(normalizeHours(s.data.hours));
+      // A back-on date that has come means the listing is back: the switch shows off.
+      const on = isAway(s.data);
+      setAway({ on, back: on ? s.data.away_back ?? '' : '', note: s.data.away_note ?? '' });
       const data = s.data;
       const saved = (data.photos ?? []) as string[];
       setPhotos(saved.map((path) => ({ path })));
@@ -102,6 +108,7 @@ export default function EditListing() {
     if (tagsProblem(f.tags)) return setErr(tagsProblem(f.tags)!);
     if (f.price.trim() && isNaN(Number(f.price))) return setErr('Price must be a number.');
     if (showHours && hoursProblem(hours)) return setErr(hoursProblem(hours)!);
+    if (away.on && away.back && away.back <= antiguaToday()) return setErr('Pick a "Back on" date after today, or tap No date.');
     setBusy(true); setErr('');
 
     const up = await supabase.from('profiles').update({ display_name: b.name.trim(), bio: b.bio.trim(), phone: b.phone.trim() || null, show_phone: showPhone }).eq('id', uid!);
@@ -127,6 +134,9 @@ export default function EditListing() {
       price: f.price.trim() ? Number(f.price) : null,
       price_from: priceFrom,
       show_hours: showHours,
+      away: away.on,
+      away_back: away.on && away.back ? away.back : null,
+      away_note: away.note.trim() || null,
       hours,
       city: f.city.trim(),
       village: f.village.trim() || null,
@@ -169,6 +179,8 @@ export default function EditListing() {
             <PlacePicker label="City or parish" placeholder="City or parish" value={f.city} onChange={set('city')} options={PARISHES} />
             <PlacePicker label="Village" placeholder="Village (optional)" value={f.village} onChange={set('village')} options={VILLAGES} />
             <HoursEditor show={showHours} onShow={setShowHours} hours={hours} onChange={setHours} />
+            <AwayEditor on={away.on} onOn={(on) => setAway((a) => ({ ...a, on }))} back={away.back} onBack={(back) => setAway((a) => ({ ...a, back }))}
+              note={away.note} onNote={(note) => setAway((a) => ({ ...a, note }))} />
 
             <Text style={[ui.h2, { marginTop: 8 }]}>Photos ({count} of 5)</Text>
             <Text style={ui.muted}>The cover (your logo or best photo) shows in search results. The other photos show your work on the listing page. Tap a photo to choose which part shows, × to remove it, or Make cover to move it to the front. Changes are saved when you tap Save.</Text>

@@ -17,6 +17,8 @@ import { TopBar } from '../components/Menu';
 import { PhoneToggle } from '../components/PhoneToggle';
 import { PriceInput } from '../components/PriceInput';
 import { HoursEditor } from '../components/HoursEditor';
+import { AwayEditor } from '../components/AwayEditor';
+import { antiguaToday } from '../lib/away';
 import { DEFAULT_HOURS, hoursProblem, type Hours } from '../lib/hours';
 import { setMode } from '../lib/mode';
 import { shrinkPhoto } from '../lib/photos';
@@ -37,6 +39,7 @@ export default function Offer() {
   const [priceFrom, setPriceFrom] = useState(false); // "From EC$..." starting price
   const [showHours, setShowHours] = useState(false); // opening hours switch (hours stay saved when off)
   const [hours, setHours] = useState<Hours>(DEFAULT_HOURS);
+  const [away, setAway] = useState({ on: false, back: '', note: '' }); // "On vacation / away" (v42)
   const [gate, setGate] = useState<Gate | null>(null);
   const [photos, setPhotos] = useState<ImagePicker.ImagePickerAsset[]>([]);
   const [focus, setFocus] = useState<FocusMap>({}); // chosen part of each photo, by its uri until uploaded
@@ -85,6 +88,7 @@ export default function Offer() {
     if (tagsProblem(f.tags)) return setErr(tagsProblem(f.tags)!);
     if (f.price.trim() && isNaN(Number(f.price))) return setErr('Price must be a number.');
     if (showHours && hoursProblem(hours)) return setErr(hoursProblem(hours)!);
+    if (away.on && away.back && away.back <= antiguaToday()) return setErr('Pick a "Back on" date after today, or tap No date.');
     setBusy(true); setErr('');
     const { data: { user } } = await supabase.auth.getUser();
     const up = await supabase.from('profiles').update({ display_name: b.name.trim(), bio: b.bio.trim(), phone: b.phone.trim() || null, show_phone: showPhone }).eq('id', user!.id);
@@ -98,6 +102,9 @@ export default function Offer() {
       price: f.price.trim() ? Number(f.price) : null,
       price_from: priceFrom,
       show_hours: showHours,
+      away: away.on,
+      away_back: away.on && away.back ? away.back : null,
+      away_note: away.note.trim() || null,
       hours,
       city: f.city.trim(),
       village: f.village.trim() || null,
@@ -171,6 +178,8 @@ export default function Offer() {
         <PlacePicker label="City or parish" placeholder="City or parish" value={f.city} onChange={set('city')} options={PARISHES} />
         <PlacePicker label="Village" placeholder="Village (optional)" value={f.village} onChange={set('village')} options={VILLAGES} />
         <HoursEditor show={showHours} onShow={setShowHours} hours={hours} onChange={setHours} />
+        <AwayEditor on={away.on} onOn={(on) => setAway((a) => ({ ...a, on }))} back={away.back} onBack={(back) => setAway((a) => ({ ...a, back }))}
+          note={away.note} onNote={(note) => setAway((a) => ({ ...a, note }))} />
 
         <Text style={[ui.h2, { marginTop: 8 }]}>Photos (optional, up to 5)</Text>
         <Text style={ui.muted}>Your first photo is the cover: use your logo or your best photo. It shows in search results. The other 4 show your work on the listing page. Tap a photo to choose which part shows; tap × to remove it.</Text>

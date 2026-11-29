@@ -3,6 +3,7 @@ import { Platform, Pressable, ScrollView, Text, View, type ScrollViewInstance } 
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { normalizeHours, openStatus, useNow } from '../lib/hours';
+import { isAway } from '../lib/away';
 import { formatPrice } from '../lib/price';
 import type { Rating } from '../lib/reviews';
 import { colors, fonts } from '../lib/theme';
@@ -13,7 +14,7 @@ import { listingName } from '../lib/names';
 export type CardListing = {
   id: string; merchant_id: string; title: string; photos: string[]; photo_focus?: unknown; price: number | null; price_from: boolean;
   city: string; village: string | null; listed_as?: string | null; profiles: { display_name: string } | null;
-  show_hours?: boolean; hours?: unknown;
+  show_hours?: boolean; hours?: unknown; away?: boolean | null; away_back?: string | null;
 };
 
 export const CARD_W = 240; // listing card width (Home rows)
@@ -22,7 +23,8 @@ export const GAP = 12;     // space between cards
 // One listing card: cover on top, five-star rating, two-line title, business name, price bottom right.
 function ListingCard({ s, rating, now, width = CARD_W }: { s: CardListing; rating?: Rating; now: Date; width?: number }) {
   const price = formatPrice(s.price, s.price_from);
-  const open = !!s.show_hours && openStatus(normalizeHours(s.hours), now).open;
+  const away = isAway(s, now); // "On vacation / away" (v42): an "Away" tag instead of "Open"
+  const open = !away && !!s.show_hours && openStatus(normalizeHours(s.hours), now).open;
   return (
     <Pressable onPress={() => router.push({ pathname: '/service/[id]', params: { id: s.id } })}
       style={{ width, backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
@@ -37,6 +39,11 @@ function ListingCard({ s, rating, now, width = CARD_W }: { s: CardListing; ratin
         </Text>
         {/* Bottom line: a small "Open" on the left (only while the listing shows hours and is open now), price on the right. */}
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 'auto' }}>
+          {away && (
+            <View style={{ backgroundColor: '#EEF1F4', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 }}>
+              <Text style={{ fontSize: 12, fontWeight: '800', color: colors.ink }}>Away</Text>
+            </View>
+          )}
           {open && (
             // A small gold tag with dark text (gold text on white would be too faint to read).
             <View style={{ backgroundColor: colors.gold, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 }}>

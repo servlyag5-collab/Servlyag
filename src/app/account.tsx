@@ -14,6 +14,7 @@ import { PlanBanner } from '../components/PlanBanner';
 import { forgetThisDevice } from '../lib/push';
 import { setMode, useMode } from '../lib/mode';
 import { formatPrice } from '../lib/price';
+import { awayLine, isAway } from '../lib/away';
 import { downloadReceipt, money, receiptNumber, type Payment } from '../lib/receipt';
 import { useSession } from '../lib/session';
 import { supabase } from '../lib/supabase';
@@ -26,7 +27,7 @@ import { useLogoTipOpen } from '../components/LogoTip';
 type Me = { display_name: string; screen_name: string; bio: string; show_phone: boolean; plan_expires_at: string | null; tiers: { name: string; max_services: number | null } | null };
 const label = { fontSize: 14, fontWeight: '700' as const, color: colors.ink, marginBottom: -4 };
 
-type Svc = { id: string; title: string; photos: string[]; photo_focus: unknown; price: number | null; price_from: boolean; city: string; village: string | null; active: boolean; paused: boolean };
+type Svc = { id: string; title: string; photos: string[]; photo_focus: unknown; price: number | null; price_from: boolean; city: string; village: string | null; active: boolean; paused: boolean; away?: boolean | null; away_back?: string | null };
 
 export default function Account() {
   const session = useSession();
@@ -87,7 +88,7 @@ export default function Account() {
       const c = data as { next_tier_name: string | null; next_tier_at: string | null } | null;
       setMoving(c?.next_tier_at ? c : null);
     });
-    supabase.from('services').select('id,title,photos,photo_focus,price,price_from,city,village,active,paused').eq('merchant_id', uid).is('deleted_at', null)
+    supabase.from('services').select('id,title,photos,photo_focus,price,price_from,city,village,active,paused,away,away_back').eq('merchant_id', uid).is('deleted_at', null)
       .order('created_at', { ascending: false })
       .then(({ data }) => setRows((data as Svc[]) ?? []));
     // Every plan payment (logged by activate_plan) has a receipt.
@@ -253,6 +254,7 @@ export default function Account() {
                         <Text style={{ fontWeight: '700', color: s.active && !s.paused && active ? colors.blue : colors.muted }}>
                           {s.paused ? 'Paused (plan limit)' : s.active && active ? 'Visible to customers' : 'Hidden from customers'}
                         </Text>
+                        {isAway(s) && <Text style={{ fontWeight: '700', color: colors.ink }}>{awayLine(s)}</Text>}
                       </View>
                     </View>
                     <View style={ui.row}>

@@ -14,6 +14,7 @@ import { Reviews } from '../../components/Reviews';
 import { callBusiness } from '../../lib/calls';
 import { findConversation, sendFromListing } from '../../lib/chat';
 import { normalizeHours, openStatus, useNow } from '../../lib/hours';
+import { awayLine, isAway } from '../../lib/away';
 import { useMode } from '../../lib/mode';
 import { formatPrice } from '../../lib/price';
 import { fetchListingRatings, type Rating } from '../../lib/reviews';
@@ -24,7 +25,7 @@ import { PinLoader } from '../../components/PinLoader';
 import { listingName } from '../../lib/names';
 import { FOUNDERS_PREVIEW, PREVIEW_NOTICE } from '../../lib/preview';
 
-type S = { active: boolean; paused: boolean; deleted_at: string | null; photos: string[]; photo_focus: unknown; merchant_id: string; title: string; description: string; price: number | null; price_from: boolean; show_hours: boolean; hours: unknown; city: string; village: string | null; listed_as: string | null; profiles: { display_name: string; tier_id: string; public_phone: string | null; plan_expires_at: string | null; bio: string | null } | null };
+type S = { active: boolean; paused: boolean; deleted_at: string | null; photos: string[]; photo_focus: unknown; merchant_id: string; title: string; description: string; price: number | null; price_from: boolean; show_hours: boolean; hours: unknown; city: string; village: string | null; listed_as: string | null; away: boolean; away_back: string | null; away_note: string | null; profiles: { display_name: string; tier_id: string; public_phone: string | null; plan_expires_at: string | null; bio: string | null } | null };
 type Other = { id: string; title: string; photos: string[]; photo_focus: unknown; price: number | null; price_from: boolean };
 type Tier = 'basic' | 'plus' | 'premium';
 
@@ -226,7 +227,7 @@ export default function ServiceDetail() {
 
   useEffect(() => {
     // Customers only get live listings; the owner and admins (v27) also get turned-off, paused and expired ones.
-    supabase.from('services').select('active,paused,deleted_at,photos,photo_focus,merchant_id,title,description,price,price_from,show_hours,hours,city,village,listed_as,profiles(display_name,tier_id,public_phone,plan_expires_at,bio)').eq('id', id).maybeSingle()
+    supabase.from('services').select('active,paused,deleted_at,photos,photo_focus,merchant_id,title,description,price,price_from,show_hours,hours,city,village,listed_as,away,away_back,away_note,profiles(display_name,tier_id,public_phone,plan_expires_at,bio)').eq('id', id).maybeSingle()
       .then(({ data, error }) => {
         if (error) setLoadErr('Something went wrong loading this listing. Please try again.');
         else if (!data) setLoadErr('This listing isn\'t available right now. The business may have turned it off, or its plan may have ended.');
@@ -277,7 +278,8 @@ export default function ServiceDetail() {
 
   const tier = tierOf(s);
   const rich = tier !== 'basic'; // Growth and Business
-  const open = s.show_hours && openStatus(normalizeHours(s.hours), now).open;
+  const away = isAway(s, now); // "On vacation / away" (v42)
+  const open = !away && s.show_hours && openStatus(normalizeHours(s.hours), now).open;
   const onBusiness = preview ? undefined : () => router.push({ pathname: '/business/[id]', params: { id: s.merchant_id } });
   const phone = s.profiles?.public_phone;
   const call = () => phone && callBusiness(phone, s.merchant_id, id, session?.user.id);
@@ -303,7 +305,18 @@ export default function ServiceDetail() {
       <Text style={{ flex: 1, fontSize: 16, fontWeight: '700', color: colors.ink }}>{hiddenWhy}</Text>
     </View>
   );
-  const hours = s.show_hours && <HoursCard hours={s.hours} />;
+  const hours = s.show_hours && <HoursCard hours={s.hours} away={away ? awayLine(s, now) : ''} />;
+  // Away: a banner under the title (the listing keeps its place in search; notes can still be sent).
+  const awayBanner = away && (
+    <View style={[ui.card, { flexDirection: 'row', gap: 12, padding: 14, borderColor: colors.gold, borderWidth: 2 }]}>
+      <Ionicons name="pause-circle-outline" size={24} color={colors.ink} />
+      <View style={{ flex: 1, gap: 4 }}>
+        <Text style={{ fontSize: 17, fontWeight: '800', color: colors.ink }}>{awayLine(s, now)}</Text>
+        {!!s.away_note?.trim() && <Text style={{ color: colors.ink }}>{s.away_note.trim()}</Text>}
+        <Text style={ui.muted}>You can still send a note. They'll reply when they're back.</Text>
+      </View>
+    </View>
+  );
   const about = tier === 'premium' && !!s.profiles?.bio?.trim() && (
     <View style={[ui.card, { gap: 6, padding: 16 }]}>
       <Text style={ui.h2}>About {s.profiles?.display_name || 'us'}</Text>
@@ -319,6 +332,7 @@ export default function ServiceDetail() {
   const details = (
     <>
       <Header s={s} rating={rating} open={!!open} onBusiness={onBusiness} showTitle={!(tier === 'premium' && !wide)} />
+      {awayBanner}
       {takesBookings}
       {!!s.description && <Text style={ui.muted}>{s.description}</Text>}
       {about}
