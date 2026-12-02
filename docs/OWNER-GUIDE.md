@@ -35,7 +35,7 @@ only you can do. File paths are inside the `servly-app` folder.
 | **Searches** (v39) | Admin > Searches: what people search for, ranked (last 7/30/90 days). **Searched, but nothing found** comes first: those are the businesses to sign up or market to. Also Top searches, Rising this week and Where people search. Never who searched; searches are deleted after 12 months. | `src/lib/searchLog.ts`, `supabase/upgrade-v39-search-insights.sql` |
 | **ABST** (sales tax, v37) | 17% added on top of every plan and the bookings upgrade, shown on Checkout and receipts. **Off** until you are registered with Inland Revenue: then Admin > Promos > ABST, type your ABST registration number, **Switch ABST on**. Every payment after that (automatic monthly ones too) includes it; each receipt keeps its own ABST amount. | `src/lib/abst.ts`, `supabase/upgrade-v37-abst.sql` |
 | **Delete my account** (Account, bottom) | Deletes the account and everything attached; keeps payment records without the name | Screen: `src/app/account.tsx` (`deleteAccount`); database: `delete_my_account()` in v14 |
-| **Privacy Policy / Terms / Refund and Cancellation Policy** | Draft legal pages (`/privacy`, `/terms`, `/refunds`), linked from sign-up, Account and Home. The Refund Policy link shows on the website for everyone, but in the phone apps only to merchants (Account in merchant view, Plan screen, Checkout next to Pay), since customers never pay Servly. Refund rules: no refund once a month starts, cancel via Contact support, billing mistakes refunded if reported within 30 days | **Wording:** `src/lib/legal.ts` (`PRIVACY`, `TERMS`, `REFUNDS`: headings and paragraphs). Date: `LEGAL_UPDATED`. Have a lawyer review before launch. |
+| **Privacy Policy / Terms / Refund and Cancellation Policy** | Legal pages (`/privacy`, `/terms`, `/refunds`; lawyer-approved 2026-12-01: 18+ only, payment records kept 7 years), linked from sign-up, Account and Home. The Refund Policy link shows on the website for everyone, but in the phone apps only to merchants (Account in merchant view, Plan screen, Checkout next to Pay), since customers never pay Servly. Refund rules: no refund once a month starts, cancel via Contact support, billing mistakes refunded if reported within 30 days | **Wording:** `src/lib/legal.ts` (`PRIVACY`, `TERMS`, `REFUNDS`: headings and paragraphs). Date: `LEGAL_UPDATED`. Changes to their meaning go back to the lawyer. |
 | **Reports** (listings, reviews, people) | Anyone logged in can report; you see them in Admin > Reports | Reasons list: `REASONS` in `src/components/ReportButton.tsx` (also allowed reasons in the `reports` table, v14) |
 | **Blocking** (in a chat) | Blocked people can't message, start a chat, or book you | Chat screen: `src/app/chat/[id].tsx`; rules: v14 section 3 |
 | **Review replies** | Merchants reply publicly to reviews of their listings | `ReviewItem` in `src/components/Reviews.tsx` |
@@ -195,7 +195,7 @@ For future database changes, add a new numbered file to `supabase/migrations/` a
   Emails > SMTP Settings. Then switch **Confirm email** back on.
 - **Supabase plan:** free projects **pause after about a week with no activity**; the app then shows
   "Something went wrong" until you restore it in the Supabase dashboard. A paid plan doesn't pause.
-- **Lawyer review** of the Privacy Policy and Terms (`src/lib/legal.ts`).
+- ~~**Lawyer review** of the Privacy Policy and Terms (`src/lib/legal.ts`).~~ Done 2026-12-01.
 - **Payment provider** (section 6).
 
 ---

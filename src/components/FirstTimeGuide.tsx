@@ -73,19 +73,36 @@ export function FirstTimeGuide({ steps, root, scrollBy, onClose, storageKey = SE
       if (Math.abs(dy) > 4) scrollBy(dy);
       // Wait until the page has stopped gliding (slower phones, or page zoom, can take longer than the usual
       // scroll time), then draw the outline where the part ended up. Gives up waiting after about 2 seconds.
+      // A long scroll (e.g. "How to use Servly" from the bottom of Home back up to the search box) can start late,
+      // so "not moving" only counts once the part has moved from where it was, or after about a second.
+      const scrolled = Math.abs(dy) > 4;
+      const holeOf = (m: { x: number; y: number; w: number; h: number }) =>
+        ({ x: m.x - PAD, y: m.y - PAD, w: m.w + PAD * 2, h: Math.min(m.h, MAX_HOLE) + PAD * 2 });
       let last: { x: number; y: number; w: number; h: number } | null = null, tries = 0;
       const settle = () => {
         if (!alive) return;
         measure((m) => {
           if (!alive) return;
-          const still = last && Math.abs(m.y - last.y) < 1 && Math.abs(m.x - last.x) < 1;
+          const moved = !scrolled || Math.abs(m.y - r.y) > 4 || tries >= 10;
+          const still = moved && last && Math.abs(m.y - last.y) < 1 && Math.abs(m.x - last.x) < 1;
           if (!still && tries++ < 20) { last = m; setTimeout(settle, 100); return; }
-          setHole({ x: m.x - PAD, y: m.y - PAD, w: m.w + PAD * 2, h: Math.min(m.h, MAX_HOLE) + PAD * 2 });
+          setHole(holeOf(m));
           Animated.timing(fade, { toValue: 1, duration: 220, useNativeDriver: false }).start();
           AccessibilityInfo.announceForAccessibility?.(`${steps[i].title}. ${steps[i].text}`);
+          // Then keep the outline (and its card) on the part for 2 more seconds, in case the page moves again.
+          let follow = 0;
+          const keep = () => {
+            if (!alive || follow++ >= 13) return;
+            measure((n) => {
+              if (!alive) return;
+              if (Math.abs(n.y - m.y) >= 1 || Math.abs(n.x - m.x) >= 1) { m = n; setHole(holeOf(n)); }
+              setTimeout(keep, 150);
+            });
+          };
+          setTimeout(keep, 150);
         });
       };
-      setTimeout(settle, Math.abs(dy) > 4 ? 250 : 30);
+      setTimeout(settle, scrolled ? 250 : 30);
     });
     return () => { alive = false; };
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps

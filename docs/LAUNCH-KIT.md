@@ -66,3 +66,4 @@ The store builds are the only things that can't be redone in minutes, so these c
 - 2026-11-23: Founding invite codes (v41, run). Launch website rebuilt.
 - 2026-11-24: Founders website online at https://servly-founders.netlify.app. Launch-day redirect built (`founders-redirect/`). First-time guide fixed for phones with the browser's page zoom turned up (outlines landed in the wrong place; `src/lib/measure.ts`); founders, test and launch websites rebuilt.
 - 2026-11-27: Expo packages updated. Trial Android store build (de32b3a0) and a new preview APK (db2b14c2, runtime 654516d9…) both built OK. Store listing text and privacy form answers drafted (docs/STORE-LISTING.md).
+- 2026-12-01: Lawyer review done. Legal pages final (accounts 18+ only, payment records kept 7 years, DRAFT banner removed). Phone update published; test, founders, launch and coming-soon websites rebuilt.

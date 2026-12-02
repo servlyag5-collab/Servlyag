@@ -1,9 +1,10 @@
 import { SELLER } from './receipt';
 
-// DRAFT legal text for Servly AG. Have a lawyer in Antigua and Barbuda review it before launch.
+// Legal text for Servly AG, reviewed by a lawyer in Antigua and Barbuda (owner, 2026-12-01: 18+ only, payment records kept 7 years).
+// Any change to the meaning of these pages should go back to the lawyer.
 // Edit the words here; the Privacy Policy and Terms screens show whatever is in these lists.
 // Each section is a heading and one or more paragraphs.
-export const LEGAL_UPDATED = 'November 2026';
+export const LEGAL_UPDATED = 'December 2026';
 const CONTACT = SELLER.email || 'our support team (Contact support in the app)';
 
 export type Section = { heading: string; body: string[] };
@@ -37,7 +38,7 @@ export const PRIVACY: Section[] = [
     'We may share information if the law requires it, or to protect the safety of users.',
   ] },
   { heading: 'How long we keep it', body: [
-    'We keep your information while your account is open. When you delete your account, your profile, listings, photos, messages and bookings, and the reviews of your listings, are deleted. Reviews you wrote about other businesses stay on their listings without your name (shown as "Customer"), so their customers can still see them. Payment records are kept without your name for our accounting and legal obligations.',
+    'We keep your information while your account is open. When you delete your account, your profile, listings, photos, messages and bookings, and the reviews of your listings, are deleted. Reviews you wrote about other businesses stay on their listings without your name (shown as "Customer"), so their customers can still see them. Payment records (the plan, amount, date and payment reference) are kept for 7 years for our accounting and legal obligations, without your name once your account is deleted.',
   ] },
   { heading: 'Your choices and rights', body: [
     'You can view and edit your details in Account, hide your phone number, block other users, and delete your account at any time (Account > Delete my account).',
@@ -48,7 +49,7 @@ export const PRIVACY: Section[] = [
     'Your data is stored with Supabase, protected by access rules that limit each person to their own information. No system is perfectly secure, so please use a strong, unique password.',
   ] },
   { heading: 'Children', body: [
-    'Servly is not intended for children under 16. Please do not create an account if you are under 16.',
+    'Servly is only for people aged 18 or over. Please do not create an account if you are under 18. If we learn that an account belongs to someone under 18, we will close it.',
   ] },
   { heading: 'Changes and contact', body: [
     `We may update this policy and will show the new date at the top. Questions? Contact ${CONTACT}.`,
@@ -64,7 +65,7 @@ export const TERMS: Section[] = [
     'Merchants are responsible for their services, prices, availability, licences and the accuracy of their listings. Customers should agree the details of any job directly with the merchant.',
   ] },
   { heading: 'Your account', body: [
-    'You must give accurate information, keep your password private, and be at least 16 years old. You are responsible for activity on your account.',
+    'You must give accurate information, keep your password private, and be at least 18 years old. You are responsible for activity on your account.',
   ] },
   { heading: 'Merchant plans', body: [
     'Merchants pay a monthly subscription (Starter, Growth or Business) and may upgrade to bookings (the booking app). Prices are shown in the app in Eastern Caribbean dollars (XCD). Each payment covers one month; listings are hidden when a plan ends until it is renewed.',

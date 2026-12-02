@@ -63,7 +63,7 @@ Answer honestly from what the app does:
 - User-generated content (listings, photos, reviews): **Yes**, with reporting, blocking and admin removal.
 - Shares the user's location: **No** (parish and village are typed, not taken from the phone).
 - Buying in the app: depends on the payment decision (update this answer then).
-- Expected result: Apple **12+** or **13+**, Google **Teen** or **Everyone** (the questionnaire decides). Our Terms say 16+ to have an account; that's allowed alongside a lower store rating.
+- Expected result: Apple **12+** or **13+**, Google **Teen** or **Everyone** (the questionnaire decides). Our Terms say 18+ to have an account (lawyer-approved 2026-12-01). In Google Play Console > App content > Target audience, choose **18 and over** only. Apple: answer the questionnaire honestly; an account still needs 18+ under our Terms.
 
 ## Apple: App Privacy ("nutrition label")
 - **Do you or your partners use data to track users (across other companies' apps or websites)?** No.

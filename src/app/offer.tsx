@@ -169,7 +169,7 @@ export default function Offer() {
         <TextInput placeholderTextColor={colors.muted} style={ui.field} placeholder="Service name (e.g. Wedding photography)" value={f.title} onChangeText={set('title')} />
         {/* "Listed as" (v40): optional name for this listing only, e.g. a side business. */}
         <TextInput placeholderTextColor={colors.muted} style={ui.field} placeholder="Listed as (optional): another name for this listing" value={f.listedAs} onChangeText={set('listedAs')} maxLength={LISTED_AS_MAX} />
-        <Text style={[ui.muted, { fontSize: 14, marginTop: -4 }]}>For a side business, e.g. "Green Cut by Jojo". Leave empty to use your business name.</Text>
+        <Text style={[ui.muted, { fontSize: 14, marginTop: -4 }]}>For a side business, e.g. "Green Cut by Jojo". Customers and search then use this name for this listing, not your main business name. Leave empty to use your business name.</Text>
         <TextInput placeholderTextColor={colors.muted} style={[ui.field, { height: 110, paddingTop: 14, textAlignVertical: 'top' }]} placeholder="Describe what you offer" multiline value={f.description} onChangeText={set('description')} />
         <TextInput placeholderTextColor={colors.muted} style={ui.field} placeholder="Search tags, separated by commas (photographer, events)" autoCapitalize="none" value={f.tags} onChangeText={set('tags')} />
         <TagRules count={parseTags(f.tags).length} />
