@@ -40,6 +40,13 @@ export function PaymentNotice({ status, order, onPaid, noListing = false }: { st
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, order]);
 
+  // Paid and no listing yet: straight on to creating it (owner 2026-12-02), after a moment to read "payment received".
+  useEffect(() => {
+    if (s !== 'paid' || !noListing) return;
+    const go = setTimeout(() => router.replace({ pathname: '/offer', params: { paid: '1' } }), 1500);
+    return () => clearTimeout(go);
+  }, [s, noListing]);
+
   if (!status) return null;
   const t = TEXT[s];
   return (

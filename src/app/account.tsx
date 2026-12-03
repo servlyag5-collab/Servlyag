@@ -34,7 +34,7 @@ export default function Account() {
   const uid = session?.user.id;
   const merchant = useMode() === 'merchant';
   // Back from the card payment page: show how it went at the top (payment-result sends merchants here).
-  const { payment, order } = useLocalSearchParams<{ payment?: string; order?: string }>();
+  const { payment, order, photos: photosFailed, tour } = useLocalSearchParams<{ payment?: string; order?: string; photos?: string; tour?: string }>();
   const [me, setMe] = useState<Me | null>(null);
   const [b, setB] = useState({ screen: '', name: '', bio: '', phone: '' });
   const [showPhone, setShowPhone] = useState(true);
@@ -65,6 +65,7 @@ export default function Account() {
   const tourSeen = useGuideSeen(MERCHANT_SEEN);
   const logoTipOpen = useLogoTipOpen();
   const [tourOpen, setTourOpen] = useState(false);
+  const tourShown = useRef(false);
   const setBiz = (k: keyof typeof b) => (v: string) => { setB((p) => ({ ...p, [k]: v })); setMsg(''); };
   // After paying, show the merchant side (plan, receipts, listings) if they have a listing to manage.
   useEffect(() => { if (payment && rows && rows.length > 0 && !merchant) setMode('merchant'); }, [payment, rows, merchant]);
@@ -145,11 +146,21 @@ export default function Account() {
 
   const tourReady = merchant && !!me && !!rows?.length && !!pays && !logoTipOpen;
   useEffect(() => {
-    if (!tourReady || tourSeen !== false) return;
-    const t = setTimeout(() => setTourOpen(true), 1200); // let the page settle (and the logo tip go first)
+    // Just published a first listing (tour=1): show the tour even if this device saw it for another business.
+    if (!tourReady || (tourSeen !== false && !(tour === '1' && tourSeen !== null))) return;
+    if (tour === '1' && tourShown.current) return; // once per visit
+    const t = setTimeout(() => { tourShown.current = true; setTourOpen(true); }, 1500); // let the page settle (and the logo tip go first)
     return () => clearTimeout(t);
-  }, [tourReady, tourSeen]);
-  useMerchantGuideReplay(useCallback(() => { setTourOpen(true); }, []));
+  }, [tourReady, tourSeen, tour]);
+  // "How to use Servly" (☰): wait until Account has loaded (plan, receipts, listings), then start the tour.
+  const [replayWanted, setReplayWanted] = useState(false);
+  // (Website only; the phone app opens it straight away, as before.)
+  useMerchantGuideReplay(useCallback(() => { if (Platform.OS === 'web') { setTourOpen(false); setReplayWanted(true); } else setTourOpen(true); }, []));
+  useEffect(() => {
+    if (!replayWanted || !tourReady) return;
+    const t = setTimeout(() => { setReplayWanted(false); setTourOpen(true); }, 800);
+    return () => clearTimeout(t);
+  }, [replayWanted, tourReady]);
   const tourSteps: GuideStep[] = [
     { target: planRef, title: 'Welcome to Servly', text: 'Your business is on Servly. This is your plan and when it renews. Customers can see your listings while your plan is active.' },
     { target: receiptsRef, title: 'Your receipts', text: `Every payment gets a receipt here. ${WIDE ? 'Click' : 'Tap'} Download to save it as a PDF.` },
@@ -168,6 +179,14 @@ export default function Account() {
         <Text style={ui.muted}>{session?.user.email}</Text>
         {!!payment && <PaymentNotice status={payment} order={order} onPaid={() => setTick((n) => n + 1)} noListing={rows?.length === 0} />}
         <PlanBanner />
+        {/* After Publish, when a photo couldn't be uploaded (the listing itself is saved). */}
+        {!!photosFailed && Number(photosFailed) > 0 && (
+          <View style={[ui.card, { borderColor: colors.gold, borderWidth: 2 }]}>
+            <Text style={{ fontSize: 15, color: colors.ink }}>
+              Your listing is published, but {Number(photosFailed) === 1 ? '1 photo' : `${photosFailed} photos`} didn't upload. Tap Edit on your listing below to add {Number(photosFailed) === 1 ? 'it' : 'them'} again.
+            </Text>
+          </View>
+        )}
         {!me ? (loadErr ? <Text style={ui.error}>{loadErr}</Text> : <PinLoader />) : (
           <>
             <View style={ui.card}>
@@ -333,7 +352,7 @@ export default function Account() {
       </ScrollView>
       {tourOpen && (
         <FirstTimeGuide steps={tourSteps} root={tourRoot} storageKey={MERCHANT_SEEN}
-          scrollBy={(dy) => sc.current?.scrollTo({ y: Math.max(0, scrollY.current + dy), animated: true })}
+          scrollBy={(dy, animated) => sc.current?.scrollTo({ y: Math.max(0, scrollY.current + dy), animated })}
           onClose={() => { setTourOpen(false); sc.current?.scrollTo({ y: 0, animated: true }); }} />
       )}
       </View>

@@ -222,6 +222,7 @@ export default function ServiceDetail() {
   const [convId, setConvId] = useState<string | null>(null); // my existing conversation about this listing
   const sendAfterLogin = useRef(false);
   const [viewer, setViewer] = useState<number | null>(null); // full-screen photo open (its number), or null
+  const [only, setOnly] = useState<'cover' | 'work' | null>(null); // Starter: the viewer shows just the cover, or just Our work
   const [rating, setRating] = useState<Rating | undefined>(undefined);
   const now = useNow(); // "Open now" changes by itself at opening and closing time
 
@@ -278,6 +279,12 @@ export default function ServiceDetail() {
 
   const tier = tierOf(s);
   const rich = tier !== 'basic'; // Growth and Business
+  // Starter (owner 2026-12-03, kept basic): tapping the cover shows only the cover; customers scroll down to Our work
+  // for the rest (tapping one there swipes through the work photos only). Growth and Business swipe through all.
+  const openPhoto = (n: number) => { setOnly(rich ? null : n === 0 ? 'cover' : 'work'); setViewer(n); };
+  const allUrls = (s.photos ?? []).map(photoUrl);
+  const viewerUrls = only === 'cover' ? allUrls.slice(0, 1) : only === 'work' ? allUrls.slice(1) : allUrls;
+  const viewerStart = viewer === null ? null : only === 'work' ? viewer - 1 : only === 'cover' ? 0 : viewer;
   const away = isAway(s, now); // "On vacation / away" (v42)
   const open = !away && s.show_hours && openStatus(normalizeHours(s.hours), now).open;
   const onBusiness = preview ? undefined : () => router.push({ pathname: '/business/[id]', params: { id: s.merchant_id } });
@@ -338,8 +345,8 @@ export default function ServiceDetail() {
       {about}
       {!rich && hours}
       {/* Tap any photo: the whole photo full screen; swipe between them, × to close. */}
-      <PhotoViewer urls={(s.photos ?? []).map(photoUrl)} start={viewer} onClose={() => setViewer(null)} />
-      <OurWork s={s} grid={rich} onOpen={setViewer} />
+      <PhotoViewer urls={viewerUrls} start={viewerStart} onClose={() => setViewer(null)} />
+      <OurWork s={s} grid={rich} onOpen={openPhoto} />
       {/* Starter: the newest review; Growth and Business: the two newest. "Read all N reviews" opens the rest. */}
       <Reviews merchantId={s.merchant_id} serviceId={id} limit={rich ? 2 : 1} allowWrite={!preview} title={rich ? 'What customers say' : 'Reviews'} />
       {rich && hours}
@@ -403,7 +410,7 @@ export default function ServiceDetail() {
               <Image source={{ uri: photoUrl(cover) }} blurRadius={40} resizeMode="cover"
                 style={{ position: 'absolute', top: -40, left: -40, right: -40, bottom: -40 }} />
               <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(11, 58, 99, 0.35)' }} />
-              <Pressable onPress={() => setViewer(0)} accessibilityLabel="Open photos full screen" style={{ width: '100%', height: '100%' }}>
+              <Pressable onPress={() => openPhoto(0)} accessibilityLabel="Open photos full screen" style={{ width: '100%', height: '100%' }}>
                 <Image source={{ uri: photoUrl(cover) }} resizeMode="contain" style={{ width: '100%', height: '100%' }} />
               </Pressable>
             </View>
@@ -436,7 +443,7 @@ export default function ServiceDetail() {
           {tier === 'premium' ? <Hero s={s} onBusiness={onBusiness} onOpen={setViewer} />
             : tier === 'plus' ? <PhotoCarousel s={s} onOpen={setViewer} />
             : s.photos?.length > 0 && (
-              <Pressable onPress={() => setViewer(0)} accessibilityLabel="Open photos full screen">
+              <Pressable onPress={() => openPhoto(0)} accessibilityLabel="Open photos full screen">
                 <Cover photos={s.photos} focus={s.photo_focus} title={s.title} width="100%" aspectRatio={1.6} />
               </Pressable>
             )}

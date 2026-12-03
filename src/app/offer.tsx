@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CoverTag } from '../components/Cover';
 import { PhotoFramer } from '../components/PhotoFramer';
@@ -19,12 +19,13 @@ import { PriceInput } from '../components/PriceInput';
 import { HoursEditor } from '../components/HoursEditor';
 import { AwayEditor } from '../components/AwayEditor';
 import { antiguaToday } from '../lib/away';
+import { bookingDay } from '../lib/bookings';
 import { DEFAULT_HOURS, hoursProblem, type Hours } from '../lib/hours';
 import { setMode } from '../lib/mode';
-import { shrinkPhoto } from '../lib/photos';
+import { uploadListingPhoto } from '../lib/photos';
 import { supabase } from '../lib/supabase';
 import { colors, ui } from '../lib/theme';
-import { LISTED_AS_MAX } from '../lib/names';
+import { ListedAsQuestion } from '../components/ListedAsQuestion';
 import { PinLoader } from '../components/PinLoader';
 
 type Plan = { name: string; max_services: number | null; booking_included: boolean };
@@ -41,6 +42,8 @@ export default function Offer() {
   const [hours, setHours] = useState<Hours>(DEFAULT_HOURS);
   const [away, setAway] = useState({ on: false, back: '', note: '' }); // "On vacation / away" (v42)
   const [gate, setGate] = useState<Gate | null>(null);
+  // Arriving straight from a new free trial (trial = its end) or a first payment (owner 2026-12-02).
+  const { trial, paid } = useLocalSearchParams<{ trial?: string; paid?: string }>();
   const [photos, setPhotos] = useState<ImagePicker.ImagePickerAsset[]>([]);
   const [focus, setFocus] = useState<FocusMap>({}); // chosen part of each photo, by its uri until uploaded
   const [framing, setFraming] = useState<string | null>(null); // uri of the photo being positioned
@@ -90,6 +93,10 @@ export default function Offer() {
     if (showHours && hoursProblem(hours)) return setErr(hoursProblem(hours)!);
     if (away.on && away.back && away.back <= antiguaToday()) return setErr('Pick a "Back on" date after today, or tap No date.');
     setBusy(true); setErr('');
+    try { await publish(); } catch (e) { setBusy(false); setErr((e as Error).message || 'Something went wrong. Please try again.'); }
+  }
+
+  async function publish() {
     const { data: { user } } = await supabase.auth.getUser();
     const up = await supabase.from('profiles').update({ display_name: b.name.trim(), bio: b.bio.trim(), phone: b.phone.trim() || null, show_phone: showPhone }).eq('id', user!.id);
     if (up.error) { setBusy(false); return setErr(up.error.message); }
@@ -110,21 +117,23 @@ export default function Offer() {
       village: f.village.trim() || null,
     }).select('id').single();
     if (error) { setBusy(false); return setErr(error.message); }
+    let failed = 0;
     if (photos.length) {
       const paths: string[] = [];
       const byPath: FocusMap = {};
       for (const [i, a] of photos.entries()) {
-        const small = await shrinkPhoto(a); // resized + compressed before upload
-        const path = `${user!.id}/${svc.id}/${i}.${small.ext}`;
-        const up = await supabase.storage.from('service-photos').upload(path, small.buf, { contentType: small.contentType });
-        if (!up.error) { paths.push(path); if (focus[a.uri]) byPath[path] = focus[a.uri]; }
+        const path = await uploadListingPhoto(a, `${user!.id}/${svc.id}/${i}`); // resized + compressed; null = didn't upload
+        if (path) { paths.push(path); if (focus[a.uri]) byPath[path] = focus[a.uri]; } else failed++;
       }
       if (paths.length) await supabase.from('services').update({ photos: paths, photo_focus: cleanFocus(byPath, paths) }).eq('id', svc.id);
     }
     setBusy(false);
     // Having a listing unlocks merchant view; show it in Account.
     setMode('merchant');
-    router.replace('/account');
+    // Account opens in Merchant view, where the welcome tour starts the first time.
+    // A FIRST listing always opens the welcome tour there (owner 2026-12-03: clarity first, before anything else).
+    const first = (gate?.used ?? 0) === 0;
+    router.replace({ pathname: '/account', params: { ...(failed ? { photos: String(failed) } : {}), ...(first ? { tour: '1' } : {}) } });
   }
 
   return (
@@ -133,6 +142,12 @@ export default function Offer() {
         <TopBar />
         <WideSplit>
         <Text style={ui.h1}>Offer a service</Text>
+        {(!!trial || !!paid) && (
+          <View style={[ui.card, { borderColor: colors.blue, borderWidth: 2, gap: 4 }]}>
+            <Text style={ui.h2}>{trial ? 'Welcome, Founding Business!' : 'Payment received. Thank you!'}</Text>
+            <Text style={ui.muted}>{trial ? `Your free trial is on until ${bookingDay(trial)}. ` : ''}Now create your listing below so customers can find you.</Text>
+          </View>
+        )}
         {!gate ? <PinLoader /> : (
           <>
         <View style={ui.card}>
@@ -167,9 +182,8 @@ export default function Offer() {
 
         <Text style={[ui.h2, { marginTop: 8 }]}>The service</Text>
         <TextInput placeholderTextColor={colors.muted} style={ui.field} placeholder="Service name (e.g. Wedding photography)" value={f.title} onChangeText={set('title')} />
-        {/* "Listed as" (v40): optional name for this listing only, e.g. a side business. */}
-        <TextInput placeholderTextColor={colors.muted} style={ui.field} placeholder="Listed as (optional): another name for this listing" value={f.listedAs} onChangeText={set('listedAs')} maxLength={LISTED_AS_MAX} />
-        <Text style={[ui.muted, { fontSize: 14, marginTop: -4 }]}>For a side business, e.g. "Green Cut by Jojo". Customers and search then use this name for this listing, not your main business name. Leave empty to use your business name.</Text>
+        {/* "Listed as" (v40), as a question, only from the second listing (owner 2026-12-02). */}
+        {!!gate && gate.used >= 1 && <ListedAsQuestion business={b.name} title={f.title} value={f.listedAs} onChange={set('listedAs')} />}
         <TextInput placeholderTextColor={colors.muted} style={[ui.field, { height: 110, paddingTop: 14, textAlignVertical: 'top' }]} placeholder="Describe what you offer" multiline value={f.description} onChangeText={set('description')} />
         <TextInput placeholderTextColor={colors.muted} style={ui.field} placeholder="Search tags, separated by commas (photographer, events)" autoCapitalize="none" value={f.tags} onChangeText={set('tags')} />
         <TagRules count={parseTags(f.tags).length} />

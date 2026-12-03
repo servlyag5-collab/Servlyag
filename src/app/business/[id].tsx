@@ -50,7 +50,7 @@ export default function Business() {
                 <Cover photos={s.photos} focus={s.photo_focus} title={s.title} width={72} height={72} radius={12} />
                 <View style={{ flex: 1, gap: 4 }}>
                   <Text style={{ fontSize: 18, fontWeight: '800', color: colors.ink }}>{s.title}</Text>
-                  {!!s.listed_as?.trim() && <Text style={{ fontSize: 14, fontWeight: '700', color: colors.blue }}>Listed as {s.listed_as.trim()}</Text>}
+                  {!!s.listed_as?.trim() && <Text style={{ fontSize: 14, fontWeight: '700', color: colors.blue }}>Also trading as {s.listed_as.trim()}</Text>}
                   <Text style={ui.muted}>{s.village ? `${s.village}, ` : ''}{s.city} · {formatPrice(s.price, s.price_from)}</Text>
                   {isAway(s) && <Text style={{ fontWeight: '800', color: colors.ink }}>{awayLine(s)}</Text>}
                 </View>

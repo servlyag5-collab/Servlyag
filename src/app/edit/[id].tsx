@@ -21,13 +21,13 @@ import { AwayEditor } from '../../components/AwayEditor';
 import { antiguaToday, isAway } from '../../lib/away';
 import { DEFAULT_HOURS, hoursProblem, normalizeHours, type Hours } from '../../lib/hours';
 import { useMode } from '../../lib/mode';
-import { shrinkPhoto } from '../../lib/photos';
+import { uploadListingPhoto } from '../../lib/photos';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 import { colors, ui } from '../../lib/theme';
 import { PinLoader } from '../../components/PinLoader';
 import { DeleteListing } from '../../components/DeleteListing';
-import { LISTED_AS_MAX } from '../../lib/names';
+import { ListedAsQuestion } from '../../components/ListedAsQuestion';
 
 // One photo in the order shown: already saved (path) or newly picked (asset). The first is the cover.
 type Photo = { path?: string; asset?: ImagePicker.ImagePickerAsset };
@@ -43,6 +43,7 @@ export default function EditListing() {
   const [b, setB] = useState({ name: '', bio: '', phone: '' });
   const [showPhone, setShowPhone] = useState(true);
   const [f, setF] = useState({ title: '', description: '', tags: '', price: '', city: '', village: '', listedAs: '' });
+  const [others, setOthers] = useState(0);
   const [priceFrom, setPriceFrom] = useState(false); // "From EC$..." starting price
   const [showHours, setShowHours] = useState(false); // opening hours switch (hours stay saved when off)
   const [hours, setHours] = useState<Hours>(DEFAULT_HOURS);
@@ -63,7 +64,9 @@ export default function EditListing() {
       supabase.from('services').select('title,description,tags,price,price_from,show_hours,hours,city,village,photos,photo_focus,listed_as,away,away_back,away_note').eq('id', id).eq('merchant_id', uid).is('deleted_at', null).maybeSingle(), // deleted listings (v35) can't be edited
       supabase.from('profiles').select('display_name,bio,show_phone').eq('id', uid).single(),
       supabase.rpc('my_phone'), // the real number is private; only its owner can read it
-    ]).then(([s, p, ph]) => {
+      supabase.from('services').select('id', { count: 'exact', head: true }).eq('merchant_id', uid).neq('id', id).is('deleted_at', null),
+    ]).then(([s, p, ph, o]) => {
+      setOthers(o.count ?? 0); // the business's other listings: the "different business?" question needs at least one
       if (!s.data) return setErr('This listing could not be found, or it is not yours.');
       setF({
         title: s.data.title, listedAs: s.data.listed_as ?? '', description: s.data.description, tags: (s.data.tags as string[]).join(', '),
@@ -110,20 +113,23 @@ export default function EditListing() {
     if (showHours && hoursProblem(hours)) return setErr(hoursProblem(hours)!);
     if (away.on && away.back && away.back <= antiguaToday()) return setErr('Pick a "Back on" date after today, or tap No date.');
     setBusy(true); setErr('');
+    try { await saveAll(); } catch (e) { setBusy(false); setErr((e as Error).message || 'Something went wrong. Please try again.'); }
+  }
 
+  async function saveAll() {
     const up = await supabase.from('profiles').update({ display_name: b.name.trim(), bio: b.bio.trim(), phone: b.phone.trim() || null, show_phone: showPhone }).eq('id', uid!);
     if (up.error) { setBusy(false); return setErr(up.error.message); }
 
     // Keep the order shown (first = cover). New photos get a unique name so they never clash.
     const paths: string[] = [];
     const byPath: FocusMap = {};
+    let failed = 0;
+    const kept: Photo[] = []; // what is saved now (a photo that didn't upload drops out, so Save again won't repeat the others)
     for (const [i, p] of photos.entries()) {
-      if (p.path) { paths.push(p.path); if (focus[p.path]) byPath[p.path] = focus[p.path]; continue; }
+      if (p.path) { paths.push(p.path); kept.push(p); if (focus[p.path]) byPath[p.path] = focus[p.path]; continue; }
       const a = p.asset!;
-      const small = await shrinkPhoto(a); // resized + compressed before upload
-      const path = `${uid}/${id}/${Date.now()}-${i}.${small.ext}`;
-      const r = await supabase.storage.from('service-photos').upload(path, small.buf, { contentType: small.contentType });
-      if (!r.error) { paths.push(path); if (focus[a.uri]) byPath[path] = focus[a.uri]; }
+      const path = await uploadListingPhoto(a, `${uid}/${id}/${Date.now()}-${i}`); // resized + compressed; null = didn't upload
+      if (path) { paths.push(path); kept.push({ path }); if (focus[a.uri]) byPath[path] = focus[a.uri]; } else failed++;
     }
 
     const { error } = await supabase.from('services').update({
@@ -147,6 +153,9 @@ export default function EditListing() {
 
     if (removed.length) await supabase.storage.from('service-photos').remove(removed);
     setBusy(false);
+    // Stay here when a new photo didn't upload, so the merchant can add it again.
+    if (failed) { setPhotos(kept); setRemoved([]); setFocus((m) => ({ ...m, ...byPath })); }
+    if (failed) return setErr(`Saved, but ${failed === 1 ? '1 photo' : failed + ' photos'} didn't upload. Tap + to add ${failed === 1 ? 'it' : 'them'} again, then Save.`);
     router.back();
   }
 
@@ -168,9 +177,8 @@ export default function EditListing() {
 
             <Text style={[ui.h2, { marginTop: 8 }]}>The service</Text>
             <TextInput placeholderTextColor={colors.muted} style={ui.field} placeholder="Service name" value={f.title} onChangeText={set('title')} />
-        {/* "Listed as" (v40): optional name for this listing only, e.g. a side business. */}
-        <TextInput placeholderTextColor={colors.muted} style={ui.field} placeholder="Listed as (optional): another name for this listing" value={f.listedAs} onChangeText={set('listedAs')} maxLength={LISTED_AS_MAX} />
-        <Text style={[ui.muted, { fontSize: 14, marginTop: -4 }]}>For a side business, e.g. "Green Cut by Jojo". Customers and search then use this name for this listing, not your main business name. Leave empty to use your business name.</Text>
+        {/* "Listed as" (v40), as a question, only when the business has 2+ listings or this one already has a name (owner 2026-12-02). */}
+        {(others > 0 || !!f.listedAs.trim()) && <ListedAsQuestion business={b.name} title={f.title} value={f.listedAs} onChange={set('listedAs')} />}
             <TextInput placeholderTextColor={colors.muted} style={[ui.field, { height: 110, paddingTop: 14, textAlignVertical: 'top' }]} placeholder="Describe what you offer" multiline value={f.description} onChangeText={set('description')} />
             <TextInput placeholderTextColor={colors.muted} style={ui.field} placeholder="Search tags, separated by commas" autoCapitalize="none" value={f.tags} onChangeText={set('tags')} />
             <TagRules count={parseTags(f.tags).length} />

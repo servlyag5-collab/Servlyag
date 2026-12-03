@@ -131,7 +131,11 @@ export default function Home() {
   const showGuide = guideSeen === false && introDone && !!rows?.length;
   useEffect(() => { if (showGuide) setGuideOpen(true); }, [showGuide]);
   // "How to use Servly" (☰ menu, or the link at the bottom for guests) plays it again.
-  useGuideReplay(useCallback(() => { setGuideOpen(true); }, []));
+  // It starts from the top of Home (the link sits at the bottom), so step 1 lights up the real search box.
+  useGuideReplay(useCallback(() => {
+    sc.current?.scrollTo({ y: 0, animated: false }); scrollY.current = 0;
+    setTimeout(() => setGuideOpen(true), 60);
+  }, []));
   const guideSteps: GuideStep[] = [
     { target: searchRef, title: 'Search for any service', text: 'Type what you need, like "photographer" or "plumber". The listings below change as you type.' },
     { target: areaRef, title: 'Pick your area', text: 'Choose a parish or village to see services near you. Leave them empty to see all of Antigua and Barbuda.' },
@@ -289,7 +293,7 @@ export default function Home() {
         </ScrollView>
         {guideOpen && (
           <FirstTimeGuide steps={guideSteps} root={guideRoot}
-            scrollBy={(dy) => sc.current?.scrollTo({ y: Math.max(0, scrollY.current + dy), animated: true })}
+            scrollBy={(dy, animated) => sc.current?.scrollTo({ y: Math.max(0, scrollY.current + dy), animated })}
             onClose={() => { setGuideOpen(false); sc.current?.scrollTo({ y: 0, animated: true }); }} />
         )}
         </View>
@@ -367,7 +371,7 @@ export default function Home() {
       </ScrollView>
       {guideOpen && (
         <FirstTimeGuide steps={guideSteps} root={guideRoot}
-          scrollBy={(dy) => sc.current?.scrollTo({ y: Math.max(0, scrollY.current + dy), animated: true })}
+          scrollBy={(dy, animated) => sc.current?.scrollTo({ y: Math.max(0, scrollY.current + dy), animated })}
           onClose={() => { setGuideOpen(false); sc.current?.scrollTo({ y: 0, animated: true }); }} />
       )}
       </View>

@@ -200,6 +200,7 @@ function MerchantCard({ m, onChanged }: { m: Merchant; onChanged: () => void }) 
         <Text style={{ fontWeight: '700', color: '#B07C00' }}>Chose {tierName(m.requested_tier)}{m.booking_requested ? ' + booking app' : ''}: waiting for activation</Text>
       )}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <Pressable style={chip(tier === '')} onPress={() => setTier('')}><Text style={chipText(tier === '')}>They choose</Text></Pressable>
         {TIERS.map((t) => (
           <Pressable key={t.id} style={chip(tier === t.id)} onPress={() => setTier(t.id)}><Text style={chipText(tier === t.id)}>{t.name}</Text></Pressable>
         ))}
@@ -389,12 +390,12 @@ type Invite = { code: string; email: string; tier_name: string; booking: boolean
 const dayOf = (d: string) => bookingDay(new Date(`${d}T16:00:00Z`).toISOString()); // a date (yyyy-mm-dd) as Antigua shows it
 function InvitesCard() {
   const [email, setEmail] = useState('');
-  const [tier, setTier] = useState('basic');
+  const [tier, setTier] = useState(''); // '' = they choose their plan on the Plan screen (v46, owner 2026-12-02)
   const [booking, setBooking] = useState(false);
   const [ends, setEnds] = useState<Pick>(defaultTrialEnd);
   const [showCal, setShowCal] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [made, setMade] = useState<{ code: string; email: string } | null>(null);
+  const [made, setMade] = useState<{ code: string; email: string; choose: boolean } | null>(null);
   const [rows, setRows] = useState<Invite[] | null>(null);
   const [err, setErr] = useState('');
   const load = useCallback(() => {
@@ -407,10 +408,10 @@ function InvitesCard() {
   const endsIso = ends ? `${ends.y}-${String(ends.m + 1).padStart(2, '0')}-${String(ends.d).padStart(2, '0')}` : '';
   async function create() {
     setBusy(true); setErr(''); setMade(null);
-    const { data, error } = await supabase.rpc('admin_create_invite', { p_email: email, p_tier: tier, p_booking: booking, p_ends: endsIso });
+    const { data, error } = await supabase.rpc('admin_create_invite', { p_email: email, p_tier: tier || null, p_booking: !!tier && booking, p_ends: endsIso });
     setBusy(false);
     if (error) return setErr(error.message);
-    setMade({ code: data as string, email: email.trim().toLowerCase() }); setEmail(''); load();
+    setMade({ code: data as string, email: email.trim().toLowerCase(), choose: !tier }); setEmail(''); load();
   }
   async function cancel(code: string) {
     const { error } = await supabase.rpc('admin_cancel_invite', { p_code: code });
@@ -422,21 +423,22 @@ function InvitesCard() {
 
 1. Tap this link: ${inviteLink(made.code)}
 2. Create your account with this email: ${made.email}
-3. Confirm your email, tap the link again, then tap Use code.
+3. Confirm your email, tap the link again, then tap Use code${made.choose ? ' and choose your plan' : ''}.
 
 Your code (if you need to type it):
 ${made.code}`;
   return (
     <View style={[ui.card, { padding: 14, gap: 8 }]}>
       <Text style={{ fontSize: 18, fontWeight: '800', color: colors.ink }}>Founding invites</Text>
-      <Text style={ui.muted}>A personal code for one business. It only works for the account signed up with that email, and only once. Entering it on the Plan screen starts their free trial.</Text>
+      <Text style={ui.muted}>A personal code for one business. It only works for the account signed up with that email, and only once. On the Plan screen they choose their plan (and bookings, free during the trial) and the free trial starts. Pick a plan below only if you want to choose it for them.</Text>
       <TextInput placeholderTextColor={colors.muted} style={[ui.field, { height: 44 }]} placeholder="Their email address" value={email}
         onChangeText={(v) => { setEmail(v); setErr(''); }} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <Pressable style={chip(tier === '')} onPress={() => setTier('')}><Text style={chipText(tier === '')}>They choose</Text></Pressable>
         {TIERS.map((t) => (
           <Pressable key={t.id} style={chip(tier === t.id)} onPress={() => setTier(t.id)}><Text style={chipText(tier === t.id)}>{t.name}</Text></Pressable>
         ))}
-        {tier !== 'premium' && <Pressable style={chip(booking)} onPress={() => setBooking(!booking)}><Text style={chipText(booking)}>+ booking app</Text></Pressable>}
+        {!!tier && tier !== 'premium' && <Pressable style={chip(booking)} onPress={() => setBooking(!booking)}><Text style={chipText(booking)}>+ booking app</Text></Pressable>}
       </View>
       <Pressable onPress={() => setShowCal(!showCal)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 }}>
         <Ionicons name="calendar-outline" size={20} color={colors.blue} />

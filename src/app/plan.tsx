@@ -6,7 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlagFrame } from '../components/FlagFrame';
 import { KeepListings, type KeepItem } from '../components/KeepListings';
 import { PaymentNotice } from '../components/PaymentNotice';
-import { InviteCode } from '../components/InviteCode';
+import { FoundingWelcome, InviteCode, type ReadyInvite } from '../components/InviteCode';
+import { bookingDay } from '../lib/bookings';
 import { WideSplit } from '../components/WideSplit';
 import { TopBar } from '../components/Menu';
 import { cleanCode, forgetInvite, rememberInvite } from '../lib/invite';
@@ -46,6 +47,11 @@ export default function Plan() {
   const [change, setChange] = useState<Change | null>(null);
   const [trialEnd, setTrialEnd] = useState<string | null>(null); // a running Founding Merchant free trial
   const [picking, setPicking] = useState<T | null>(null); // smaller plan waiting for "which listings to keep"
+  // Founding invite (v46): a code that works and lets them choose: every plan shows "Free until ..." and starts the trial.
+  const [ready, setReady] = useState<ReadyInvite | null>(null);
+  const [welcome, setWelcome] = useState<string | null>(null); // trial started: its end, for the welcome card
+  const [starting, setStarting] = useState<string | null>(null);
+  const [startErr, setStartErr] = useState('');
 
   useEffect(() => {
     (async () => {
@@ -87,6 +93,22 @@ export default function Plan() {
     go(t);
     return null;
   }
+  // Start the free trial on the plan they picked (with bookings if ticked: free during the trial, paid after).
+  async function startTrial(t: T) {
+    if (!ready) return;
+    setStarting(t.id); setStartErr('');
+    const { data, error } = await supabase.rpc('redeem_invite', { p_code: ready.code, p_tier: t.id, p_booking: withBooking(t) });
+    setStarting(null);
+    if (error) return setStartErr(error.message);
+    forgetInvite(); setReady(null); started(data as string);
+  }
+  // Trial started: straight to the listing form (a business that already has listings sees its Account instead).
+  function started(ends: string) {
+    if (live.length > 0) { setWelcome(ends); setReload((n) => n + 1); return; }
+    router.replace({ pathname: '/offer', params: { trial: ends } });
+  }
+  const trialDay = ready ? bookingDay(`${ready.ends}T12:00:00-04:00`) : '';
+
   async function go(t: T) {
     if (!me) return;
     const booking = withBooking(t);
@@ -106,7 +128,15 @@ export default function Plan() {
         <PaymentNotice status={payment} order={order} onPaid={() => setReload((n) => n + 1)} />
         <Text style={ui.h1}>{next === 'offer' ? 'Choose a plan to start selling' : 'Your plan'}</Text>
         {/* Founding Business code (v41): only for people with no plan running and no trial yet. */}
-        {!!me && !active && !trialEnd && <InviteCode next={next} initial={invite} onDone={() => setReload((n) => n + 1)} />}
+        {!!welcome && <FoundingWelcome ends={welcome} next={next} />}
+        {!!ready && (
+          <View style={[ui.card, { borderColor: colors.gold, borderWidth: 2, gap: 6 }]}>
+            <Text style={ui.h2}>Your code works!</Text>
+            <Text style={ui.muted}>Choose the plan that fits your business below. Everything is free until {trialDay}. Nothing to pay now, and no card needed.</Text>
+            {!!startErr && <Text style={ui.error}>{startErr}</Text>}
+          </View>
+        )}
+        {!!me && !active && !trialEnd && !ready && !welcome && <InviteCode initial={invite} onReady={setReady} onStarted={started} />}
         {next === 'offer' && <Text style={ui.muted}>Your plan decides how many services you can list. You'll create your listing right after checkout.</Text>}
         <Text style={[ui.muted, { fontSize: 14, lineHeight: 20 }]}>
           Plans renew every month until you cancel. No refund once a month has started.{' '}
@@ -117,7 +147,7 @@ export default function Plan() {
         {!me ? (loadErr ? <Text style={ui.error}>{loadErr}</Text> : <PinLoader />) : (
           <>
             <Text style={{ fontSize: 16, color: active ? colors.blue : colors.red, fontWeight: '700' }}>
-              {active ? planStatus(current?.name, me.plan_expires_at!, trialEnd) : 'No active plan. Your listings are hidden from customers until you pay.'}
+              {active ? planStatus(current?.name, me.plan_expires_at!, trialEnd) : ready ? 'Choose your plan to start your free trial.' : 'No active plan. Your listings are hidden from customers until you pay.'}
             </Text>
             {!!change?.next_tier && (
               <View style={[ui.card, { borderColor: colors.gold, borderWidth: 2, gap: 6 }]}>
@@ -152,9 +182,24 @@ export default function Plan() {
                       <Text style={{ fontSize: 13, color: colors.muted, marginLeft: 36 }}>Or get bookings included with Business.</Text>
                     </>
                   )}
-                  <Pressable style={[ui.btn, ui.primary]} onPress={() => choose(t)}>
-                    <Text style={[ui.btnText, { color: '#fff' }]}>{isCurrent ? 'Renew' : 'Choose'} {t.name} · {price} XCD{abst.on ? ' + ABST' : ''}</Text>
-                  </Pressable>
+                  {ready ? (
+                    <>
+                      {/* Founding trial: free now, and the price after the trial (plan + bookings when ticked). */}
+                      <View style={{ backgroundColor: '#FFFBEA', borderColor: colors.gold, borderWidth: 1, borderRadius: 12, padding: 10, gap: 2 }}>
+                        <Text style={{ fontWeight: '800', color: colors.ink, fontSize: 16 }}>Free until {trialDay}</Text>
+                        <Text style={{ color: colors.ink, fontSize: 14, lineHeight: 20 }}>
+                          Then {price} XCD / month{withBooking(t) ? ` (${t.name} ${t.monthly_price} + bookings ${addon})` : ''}{abst.on ? ' + ABST' : ''}.
+                        </Text>
+                      </View>
+                      <Pressable style={[ui.btn, ui.primary]} onPress={() => startTrial(t)} disabled={!!starting}>
+                        <Text style={[ui.btnText, { color: '#fff' }]}>{starting === t.id ? 'Starting...' : `Start free trial on ${t.name}`}</Text>
+                      </Pressable>
+                    </>
+                  ) : (
+                    <Pressable style={[ui.btn, ui.primary]} onPress={() => choose(t)}>
+                      <Text style={[ui.btnText, { color: '#fff' }]}>{isCurrent ? 'Renew' : 'Choose'} {t.name} · {price} XCD{abst.on ? ' + ABST' : ''}</Text>
+                    </Pressable>
+                  )}
                 </>
               );
               // Growth is highlighted: the flag-ribbon frame from the Home screen and a "Most popular" badge.
