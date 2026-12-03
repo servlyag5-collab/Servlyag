@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { TopBar } from '../components/Menu';
 import { antigua, bookingDay } from '../lib/bookings';
 import { DateTimePicker, type Pick } from '../components/DateTimePicker';
+import { inviteLink } from '../lib/invite';
 import { supabase } from '../lib/supabase';
 import { colors, ui } from '../lib/theme';
 import { PinLoader } from '../components/PinLoader';
@@ -416,7 +417,15 @@ function InvitesCard() {
     if (error) return setErr(error.message);
     load();
   }
-  const message = made && `Welcome to Servly! Your Founding Business code is ${made.code}. Sign up with ${made.email}, then open Plan and enter the code to start your free trial until ${endsIso ? dayOf(endsIso) : 'the date we agreed'}.`;
+  // Owner 2026-12-02: a tappable link with the code inside (WhatsApp shows links in blue), and the code on its own line.
+  const message = made && `Welcome to Servly! Here is your Founding Business invite. Your free trial runs until ${endsIso ? dayOf(endsIso) : 'the date we agreed'}.
+
+1. Tap this link: ${inviteLink(made.code)}
+2. Create your account with this email: ${made.email}
+3. Confirm your email, tap the link again, then tap Use code.
+
+Your code (if you need to type it):
+${made.code}`;
   return (
     <View style={[ui.card, { padding: 14, gap: 8 }]}>
       <Text style={{ fontSize: 18, fontWeight: '800', color: colors.ink }}>Founding invites</Text>

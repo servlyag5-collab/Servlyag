@@ -8,6 +8,8 @@ A small public website, separate from the Servly app:
   "Coming soon to Antigua and Barbuda", and a sign-up form: name, WhatsApp number or email, customer or business,
   and a consent box. Sign-ups are saved in Supabase (`launch_signups`, database v38).
 - **Run a business?** button: WhatsApp (if a number is set) or email.
+- **/get:** the address on the printed QR stickers (servlyag.com/get). Says "Servly opens Thursday 7 January" and
+  sends people to the sign-up form. From launch day the app's own /get page takes over (store buttons).
 - **Terms, Privacy, Refunds, Plans and pricing, Contact us:** the same text as the app (`src/lib/legal.ts`), so
   visitors and ACB can read them without a password.
 

@@ -73,7 +73,7 @@ Launch date: **15 December 2026 or 7 January 2027** (not final yet)
 - [x] Email provider (SMTP): Resend, sending as Servly AG <noreply@servlyag.com>; password reset tested end to end (2026-11-02)
 - [ ] Before launch, Supabase > Authentication: change **Site URL** to `https://servlyag.com` (now `http://localhost:8081`) and raise the **email rate limit** (Rate Limits)
 - [ ] Supabase paid plan BEFORE 7 January (free projects pause after about a week with no activity, and the free plan allows only about 200 people connected live at once: the most likely cause of a launch-day slowdown)
-- [ ] Lawyer review of Privacy Policy, Terms, Refund Policy (`src/lib/legal.ts`, still DRAFT).
+- [x] Lawyer review of Privacy Policy, Terms, Refund Policy (2026-12-01: lawyer-approved, DRAFT banner removed, commit 25368ae; accounts 18+ only, payment records kept 7 years).
   Asked the lawyer about the consultation fee (2026-11-06): **$409** (EC or US dollars: please confirm)
 - [ ] Check Apple and Google rules on charging merchants outside their billing
 - [x] Support email (servlyag5@gmail.com) is on the Contact page and in the footer of the website and the Coming soon page
@@ -186,3 +186,4 @@ Short dated notes the brief should know about (decisions, things you are waiting
 - 2026-11-29: Database check: all required updates OK (v18-v41). One more commit late on 28 Nov (6f556b1): same-day booking warning, Call/WhatsApp under shared numbers in chat, Switch account for admins. Not known if sent as an over-the-air update. Git clean. ACB meeting outcome still not known.
 - 2026-11-30: Database check: all required updates OK (v18-v41); v42 (Away) confirmed installed by a separate read-only query (check script has no v42 line yet). Commits 29 Nov: Away switch (v42), search rows reset to the first card, future plans for specials, ads and tickets. Unsaved change in FirstTimeGuide.tsx (guide outline follows long scrolls). ACB meeting outcome still not known.
 - 2026-12-01: Database check: all required updates OK (v18-v41; v42 confirmed 30 Nov, check script still lacks a v42 line). No commits since 29 Nov. FirstTimeGuide.tsx guide fix still unsaved. Apple/Google accounts expected 1-2 Dec. ACB meeting outcome still not known.
+- 2026-12-02: Commit 25368ae (1 Dec, late): lawyer-approved legal pages (ticked), fairer search files v43-v45, guide fix saved. Database check: all required updates OK (v18-v41); the check script has no lines for v42-v45, so not confirmed whether v43-v45 are run (asked the owner). Unsaved: the QR sticker "/get" choice page (new files + small changes). ACB meeting outcome still not known.

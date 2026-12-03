@@ -9,6 +9,7 @@ import { PaymentNotice } from '../components/PaymentNotice';
 import { InviteCode } from '../components/InviteCode';
 import { WideSplit } from '../components/WideSplit';
 import { TopBar } from '../components/Menu';
+import { cleanCode, forgetInvite, rememberInvite } from '../lib/invite';
 import { supabase } from '../lib/supabase';
 import { myTrialEnd, planStatus } from '../lib/trial';
 import { ratePct, useAbst } from '../lib/abst';
@@ -23,7 +24,16 @@ type Change = { next_tier: string | null; next_tier_name: string | null; next_ti
 
 export default function Plan() {
   // next = 'offer' when coming from Offer a service; payment/order = back from the card payment page.
-  const { next, payment, order } = useLocalSearchParams<{ next?: string; payment?: string; order?: string }>();
+  const { next, payment, order, code } = useLocalSearchParams<{ next?: string; payment?: string; order?: string; code?: string }>();
+  // Founding invite link (servly-founders.netlify.app/plan?code=SRV-XXXX): fill in the code, and remember it on
+  // this device in case they still have to sign up and confirm their email first.
+  const invite = cleanCode(code);
+  useEffect(() => { if (invite) rememberInvite(invite); }, [invite]);
+  // Signing up or logging in on top of this screen: load the plan again.
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((e) => { if (e === 'SIGNED_IN') setReload((n) => n + 1); });
+    return () => data.subscription.unsubscribe();
+  }, []);
   const [reload, setReload] = useState(0);
   const abst = useAbst(); // ABST (v37): shown as "+ ABST 17%" while switched on
   const [tiers, setTiers] = useState<T[]>([]);
@@ -40,6 +50,7 @@ export default function Plan() {
   useEffect(() => {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return; // (Plan is for logged-in people only)
       const [t, p, a, s, c, tr] = await Promise.all([
         supabase.from('tiers').select('*').order('monthly_price'),
         supabase.from('profiles').select('id,tier_id,plan_expires_at,requested_tier,booking_requested').eq('id', user!.id).single(),
@@ -50,6 +61,8 @@ export default function Plan() {
         myTrialEnd(user!.id),
       ]);
       setTrialEnd(tr);
+      // A plan or trial is already running: an invite code saved on this device is no longer needed.
+      if (tr || (p.data?.plan_expires_at && new Date(p.data.plan_expires_at) > new Date())) forgetInvite();
       setLive((s.data as KeepItem[]) ?? []);
       setChange((c.data as Change | null) ?? null);
       if (!p.data) setLoadErr(p.error?.message ?? 'Could not load your plan.');
@@ -93,7 +106,7 @@ export default function Plan() {
         <PaymentNotice status={payment} order={order} onPaid={() => setReload((n) => n + 1)} />
         <Text style={ui.h1}>{next === 'offer' ? 'Choose a plan to start selling' : 'Your plan'}</Text>
         {/* Founding Business code (v41): only for people with no plan running and no trial yet. */}
-        {!!me && !active && !trialEnd && <InviteCode next={next} onDone={() => setReload((n) => n + 1)} />}
+        {!!me && !active && !trialEnd && <InviteCode next={next} initial={invite} onDone={() => setReload((n) => n + 1)} />}
         {next === 'offer' && <Text style={ui.muted}>Your plan decides how many services you can list. You'll create your listing right after checkout.</Text>}
         <Text style={[ui.muted, { fontSize: 14, lineHeight: 20 }]}>
           Plans renew every month until you cancel. No refund once a month has started.{' '}

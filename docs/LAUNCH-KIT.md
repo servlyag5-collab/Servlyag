@@ -11,6 +11,7 @@ Marks: ✅ ready · 🔁 rebuild just before launch (one command) · ⛔ blocked
 |---|---|---|---|
 | Launch website (the app on servlyag.com) | ✅ built 2026-11-16 · 🔁 rebuild after the last app change (`npm run build:web:launch`) | `launch/web` (not on GitHub) | Launch day: drag `launch/web` onto the APP's Netlify site, then section 4 |
 | Coming soon page (servlyag.com until launch) | ✅ built (not online) | `coming-soon/out` | After ACB: steps in `coming-soon/README.md` (needs v38) |
+| QR sticker page `/get` (stickers `servly-4in-web` and `servly-round-2in-web` open https://servlyag.com/get) | ✅ built 2026-12-02 in BOTH sites: Coming soon (`coming-soon/out/get`: "Servly opens Thursday 7 January" + launch list) and the app (`src/app/get.tsx`: iPhone = App Store, Android = Google Play, computer = both, always "Use the website") · 🔁 rebuild the launch website and the Coming soon site so they include it | Nothing to switch: it follows whichever site has servlyag.com. Store links: section 4 step 5 |
 | Database: v38 launch sign-up list | ✅ written, not run | `supabase/upgrade-v38-launch-list.sql` | Run in Supabase when the Coming soon page goes online |
 | Database: v39 search insights | ✅ written, not run | `supabase/upgrade-v39-search-insights.sql` | Run any time (best before launch) |
 | Store build settings (EAS production) | ✅ Supabase address + key and the payment page `https://servlyag.com/pay` are stored in EAS (2026-11-16) | Expo account > servly-ag > Environment variables | Nothing to do |
@@ -55,7 +56,7 @@ The store builds are the only things that can't be redone in minutes, so these c
 2. Supabase: Authentication > **Site URL** = `https://servlyag.com`; raise the email rate limit; Edge Functions secret **APP_URL** = `https://servlyag.com`; secret **PAYMENTS_ADMIN_ONLY = no** (opens payments to everyone).
 3. CyberSource: live keys in Supabase secrets and **CYBS_ENV = live** (after ACB approval; ask CyberSource for Payment Tokenization on the live account). One small real payment as a check.
 4. Admin > Promos: **LAUNCH50 on**.
-5. Stores: release the approved apps.
+5. Stores: release the approved apps. Then paste each store's link into `src/lib/stores.ts` (`APP_STORE_URL`, `GOOGLE_PLAY_URL`; leave one empty if that store isn't live yet), rebuild (`npm run build:web:launch`) and drag `launch/web` onto the app site again, so the QR stickers' `/get` page shows **Get the app**. Until then `/get` says the app is on its way and offers the website. (Claude can do the paste and rebuild: just send the two links.)
 6. Send the launch notice to the Coming soon sign-up list, then delete the list.
 7. Launch-day watch: 30-minute checks running, website monitor on, owner watches Admin.
 
@@ -66,4 +67,5 @@ The store builds are the only things that can't be redone in minutes, so these c
 - 2026-11-23: Founding invite codes (v41, run). Launch website rebuilt.
 - 2026-11-24: Founders website online at https://servly-founders.netlify.app. Launch-day redirect built (`founders-redirect/`). First-time guide fixed for phones with the browser's page zoom turned up (outlines landed in the wrong place; `src/lib/measure.ts`); founders, test and launch websites rebuilt.
 - 2026-11-27: Expo packages updated. Trial Android store build (de32b3a0) and a new preview APK (db2b14c2, runtime 654516d9…) both built OK. Store listing text and privacy form answers drafted (docs/STORE-LISTING.md).
+- 2026-12-02: QR sticker page `/get` added to the Coming soon site and the app (store links empty until launch day). Coming soon site and launch website rebuilt with it (nothing uploaded).
 - 2026-12-01: Lawyer review done. Legal pages final (accounts 18+ only, payment records kept 7 years, DRAFT banner removed). Phone update published; test, founders, launch and coming-soon websites rebuilt.

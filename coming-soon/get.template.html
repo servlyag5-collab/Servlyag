@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Servly: opens Thursday 7 January</title>
+<meta name="description" content="Servly, the local services app for Antigua and Barbuda, opens Thursday 7 January. Ask to be told when it opens.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<!-- The /get page BEFORE launch (built by scripts/build-coming-soon.js into coming-soon/out/get/).
+     The printed QR stickers open https://servlyag.com/get. Until launch, servlyag.com is this Coming soon site, so a
+     scan lands here: "Servly opens Thursday 7 January" + the launch list (the form on the home page).
+     From launch day the app's own /get page (src/app/get.tsx) takes over, with the store buttons. -->
+<style>
+  :root{--navy:#0B3A63;--blue:#0072C6;--gold:#FCD116;--ink:#14212B;--muted:#5A6B70;--bg:#FAFAF7}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 32px}
+  h1,.brand,.btn{font-family:"Bricolage Grotesque",-apple-system,"Segoe UI",sans-serif}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:26px;letter-spacing:-.5px;color:var(--ink);text-decoration:none;margin-bottom:22px}
+  .brand small{font-family:-apple-system,"Segoe UI",sans-serif;font-weight:600;font-size:13px;letter-spacing:2px;color:var(--muted);margin-top:6px}
+  .panel{position:relative;overflow:hidden;width:100%;max-width:560px;border-radius:28px;background:var(--navy);color:#fff;box-shadow:0 14px 32px rgba(11,58,99,.28)}
+  .glow{position:absolute;right:-150px;top:-160px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(252,209,22,.30) 0%,rgba(252,209,22,0) 68%)}
+  .sun{position:absolute;right:-42px;top:-48px;width:130px;height:130px;border-radius:50%;background:var(--gold)}
+  .in{position:relative;padding:56px 24px 26px}
+  h1{margin:0;font-weight:800;font-size:clamp(32px,9vw,42px);line-height:1.06;letter-spacing:-.8px;max-width:12ch}
+  p{margin:14px 0 0;font-size:17px;color:#CFE3F5}
+  .btn{display:flex;align-items:center;justify-content:center;height:58px;margin-top:22px;border-radius:16px;background:var(--gold);color:var(--ink);font-weight:800;font-size:19px;text-decoration:none}
+  .btn.ghost{height:54px;margin-top:12px;background:transparent;border:1.5px solid rgba(255,255,255,.55);color:#fff;font-size:17px}
+  .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .ribbon{display:flex;height:6px}
+  .ribbon i{display:block;height:100%}
+  .foot{margin-top:22px;color:var(--muted);font-size:14px;text-align:center}
+  .foot a{color:var(--blue);font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+  <a class="brand" href="/" aria-label="Servly AG home">
+    <svg width="30" height="38" viewBox="0 0 150 190" aria-hidden="true"><path d="M75 6C39 6 12 33 12 68c0 46 63 106 63 106s63-60 63-106C138 33 111 6 75 6z" fill="#0072C6" stroke="#fff" stroke-width="8"/><circle cx="75" cy="66" r="32" fill="#fff"/><text x="75" y="84" text-anchor="middle" font-family="Bricolage Grotesque,Arial,sans-serif" font-weight="800" font-size="50" fill="#0072C6">S</text></svg>
+    Servly <small>AG</small>
+  </a>
+  <main class="panel">
+    <div class="glow" aria-hidden="true"></div><div class="sun" aria-hidden="true"></div>
+    <div class="in">
+      <h1>Servly opens Thursday 7 January</h1>
+      <p>The Servly app arrives on the App Store and Google Play on opening day. Find local photographers, hair salons, caterers and more.</p>
+      <a class="btn" href="/#join">Tell me when it opens</a>
+      <a class="btn ghost" href="/">See what Servly is</a>
+    </div>
+    <div class="ribbon" aria-hidden="true">
+      <i style="flex:5;background:#0072C6"></i><i style="flex:.5;background:#fff"></i><i style="flex:.6;background:#CE1126"></i><i style="flex:.8;background:#111111"></i><i style="flex:1.6;background:#FCD116"></i><i style="flex:.8;background:#111111"></i><i style="flex:.6;background:#CE1126"></i><i style="flex:.5;background:#fff"></i><i style="flex:5;background:#0072C6"></i>
+    </div>
+  </main>
+  <p class="foot">Local services across Antigua and Barbuda · <a href="/privacy/">Privacy</a> · <a href="/contact/">Contact</a></p>
+</body>
+</html>

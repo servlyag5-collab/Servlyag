@@ -92,6 +92,8 @@ export function MenuButton() {
     ...(merchant
       ? (hasBooking ? [{ label: 'Bookings', path: '/bookings', onPress: () => go('/bookings') }] : [])
       : [{ label: 'My bookings', path: '/bookings', onPress: () => go('/bookings') }]),
+    // "Run a business?" (owner 2026-12-02): for people with no listing yet, same as the card on Home.
+    ...(!hasListings ? [{ label: 'Run a business?', hint: 'List your services on Servly', path: '/offer', onPress: () => go('/offer') }] : []),
     ...(hasListings ? [{ label: merchant ? 'Customer' : 'Merchant', hint: merchant ? 'Switch to customer view' : 'Switch to merchant view', onPress: toggle }] : []),
     { label: 'Account', path: '/account', onPress: () => go('/account') },
     ...(merchant ? [{ label: 'Contact support', hint: 'Billing or other problems', path: '/support', onPress: () => go('/support') }] : []),

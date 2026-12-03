@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -7,6 +7,7 @@ import { LegalLinks } from '../components/LegalLinks';
 import { PasswordInput } from '../components/PasswordInput';
 import { WideSplit } from '../components/WideSplit';
 import { TopBar } from '../components/Menu';
+import { savedInvite } from '../lib/invite';
 import { supabase } from '../lib/supabase';
 import { colors, ui } from '../lib/theme';
 
@@ -27,6 +28,8 @@ export default function Login() {
   const [msg, setMsg] = useState('');
   const [info, setInfo] = useState(''); // good news, shown in blue
 
+  const [invite, setInvite] = useState(''); // a Founding invite code from the link, waiting on this device
+  useEffect(() => { savedInvite().then(setInvite); }, []);
   const switchTo = (m: typeof mode) => { setMode(m); setMsg(''); setInfo(''); };
 
   async function go() {
@@ -59,6 +62,9 @@ export default function Login() {
         <WideSplit>
         <View style={ui.card}>
           <Text style={ui.h2}>{title}</Text>
+          {!!invite && mode !== 'reset' && (
+            <Text style={{ color: colors.ink, lineHeight: 22 }}>Welcome, Founding Business! Your code {invite} is saved. {mode === 'up' ? 'Create your account with the email address we sent it to.' : 'Log in with the email address we sent it to.'} Then it fills in by itself.</Text>
+          )}
           {mode === 'reset' && <Text style={ui.muted}>Enter the email you signed up with and we'll send you a link to choose a new password.</Text>}
           {/* Your name (saved as screen_name) shows on reviews and messages sent as a customer. A business name is asked for later, on Offer a service. */}
           {mode === 'up' && (

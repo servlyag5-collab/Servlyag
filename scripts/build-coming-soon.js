@@ -72,9 +72,13 @@ for (const [slug, title, sections] of pages) {
   fs.writeFileSync(path.join(out, slug, 'index.html'), fill(legalTpl, { ...common, TITLE: esc(title), UPDATED: esc(legal.LEGAL_UPDATED), BODY: body }));
 }
 
+// /get: the address on the printed QR stickers. Before launch it says when Servly opens and points to the launch list.
+fs.mkdirSync(path.join(out, 'get'));
+fs.copyFileSync(path.join(src, 'get.template.html'), path.join(out, 'get', 'index.html'));
+
 fs.copyFileSync(path.join(root, 'assets/favicon.png'), path.join(out, 'favicon.png'));
 // Any other address on this little site shows the sign-up page (Netlify).
 fs.writeFileSync(path.join(out, '_redirects'), '/*  /index.html  200\n');
 
-console.log(`Coming soon site ready in coming-soon/out (${pages.length + 1} pages). Business button: ${wa ? 'WhatsApp ' + wa : 'email (add COMING_SOON_WHATSAPP to .env for WhatsApp)'}.`);
+console.log(`Coming soon site ready in coming-soon/out (${pages.length + 2} pages). Business button: ${wa ? 'WhatsApp ' + wa : 'email (add COMING_SOON_WHATSAPP to .env for WhatsApp)'}.`);
 console.log('Nothing has been put online. Follow coming-soon/README.md when you are ready.');
