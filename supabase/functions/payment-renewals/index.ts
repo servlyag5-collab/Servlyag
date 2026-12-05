@@ -17,11 +17,16 @@ const PATH = '/pts/v2/payments';
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ ok: true, service: 'servly payment-renewals' });
 
+  // Only the daily job may run this (v47): it sends the private key kept in public.job_keys.
+  const db = admin();
+  const sent = req.headers.get('x-servly-job') ?? '';
+  const { data: k } = await db.from('job_keys').select('key').eq('name', 'renewals').maybeSingle();
+  if (!k?.key || sent !== k.key) return json({ error: 'Not allowed' }, 401);
+
   const merchantId = Deno.env.get('CYBS_MERCHANT_ID'), keyId = Deno.env.get('CYBS_REST_KEY_ID'), secret = Deno.env.get('CYBS_REST_SECRET');
   if (!merchantId || !keyId || !secret) return json({ error: 'Monthly charges are not set up yet (REST key secrets missing).' }, 503);
   const host = REST_HOST[Deno.env.get('CYBS_ENV') === 'live' ? 'live' : 'test'];
 
-  const db = admin();
   const { data, error } = await db.rpc('renewals_due');
   if (error) return json({ error: error.message }, 500);
 

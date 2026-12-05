@@ -1,0 +1,10 @@
+# Netlify: safety settings for every page (security check, 2026-12-05).
+#   nosniff         = browsers never guess a file's type (stops some upload tricks)
+#   DENY            = no other website can show Servly inside a hidden frame (stops "clickjacking")
+#   Referrer-Policy = other sites see only "servlyag.com", never the full page address
+#   Permissions     = the website never asks for the microphone, location or payment-request tools
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: microphone=(), geolocation=(), payment=()

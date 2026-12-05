@@ -20,8 +20,10 @@ Deno.serve(async (req) => {
 
   const type = req.headers.get('content-type') ?? '';
   if (type.includes('application/x-www-form-urlencoded')) {
+    const secretKey = Deno.env.get('CYBS_SECRET_KEY') ?? '';
+    if (!secretKey) return json({ error: 'Payments are not set up' }, 503); // never check signatures against an empty key
     const f = await formFields(req);
-    if (!verifyFields(f, Deno.env.get('CYBS_SECRET_KEY') ?? '')) return json({ error: 'Bad signature' }, 401);
+    if (!verifyFields(f, secretKey)) return json({ error: 'Bad signature' }, 401);
     const r = await recordAnswer(f);
     return json({ ok: true, ...r });
   }

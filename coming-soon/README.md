@@ -17,7 +17,7 @@ The Servly app itself stays private on its own Netlify site (startling-crumble-f
 
 ## Switching it on (only when you decide, e.g. after meeting ACB)
 1. **Supabase > SQL Editor:** run `supabase/upgrade-v38-launch-list.sql`. The result should say `0` sign-ups.
-2. **Optional, WhatsApp button:** add a line to `.env`: `COMING_SOON_WHATSAPP=2685551234` (your business
+2. **Optional, WhatsApp button:** add a line to `.env`: `COMING_SOON_WHATSAPP=12685551234` (your business
    WhatsApp). Without it, the button says "Email us to get listed".
 3. **Build it:** `npm run build:coming-soon` (or ask Claude). It makes the folder `coming-soon/out`.
 4. **Netlify > Add new site > Deploy manually:** drag the `coming-soon/out` folder. This makes a NEW site

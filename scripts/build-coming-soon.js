@@ -2,7 +2,7 @@
 // Run with: npm run build:coming-soon   then drag coming-soon/out onto its own Netlify site (see coming-soon/README.md).
 // - index.html: the launch sign-up page (database v38, join_launch_list), using the public anon key from .env.
 // - terms/, privacy/, refunds/, pricing/, contact/: made from the same text as the app (src/lib/legal.ts).
-// Optional in .env: COMING_SOON_WHATSAPP=2685551234 (the "Message us" button for businesses; email if empty).
+// Optional in .env: COMING_SOON_WHATSAPP=12685551234 (the "Message us" button for businesses; email if empty).
 const fs = require('fs');
 const path = require('path');
 const ts = require('typescript');
@@ -79,6 +79,7 @@ fs.copyFileSync(path.join(src, 'get.template.html'), path.join(out, 'get', 'inde
 fs.copyFileSync(path.join(root, 'assets/favicon.png'), path.join(out, 'favicon.png'));
 // Any other address on this little site shows the sign-up page (Netlify).
 fs.writeFileSync(path.join(out, '_redirects'), '/*  /index.html  200\n');
+fs.copyFileSync(path.join(root, 'public/_headers'), path.join(out, '_headers')); // same safety settings as the app's website
 
 console.log(`Coming soon site ready in coming-soon/out (${pages.length + 2} pages). Business button: ${wa ? 'WhatsApp ' + wa : 'email (add COMING_SOON_WHATSAPP to .env for WhatsApp)'}.`);
 console.log('Nothing has been put online. Follow coming-soon/README.md when you are ready.');
