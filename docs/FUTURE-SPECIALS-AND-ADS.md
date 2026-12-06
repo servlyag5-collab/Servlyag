@@ -1,6 +1,9 @@
 # Specials and advertising: future plan (AFTER LAUNCH, NOT BUILT)
 
-Agreed with the owner on 2026-11-29. Nothing here is built. Building it needs database changes: ask the owner first.
+Agreed with the owner on 2026-11-29. Nothing here is built.
+Owner 2026-12-05: Specials go live about a week after the founding free trials end (trials end 8 March 2027, so about
+15 March 2027). When the owner says "build special", build it straight away from this plan (database change and app
+update included, already approved by that instruction); keep it out of any store review build until the owner switches it on. Building it needs database changes: ask the owner first.
 Order after launch (owner 2026-11-29): Jobs board, then Specials, then Tickets and event adverts built together (once Servly has
 visitor numbers to show). The owner researches the numbers after launch, then talks to ACB, then tickets are built.
 
@@ -45,6 +48,22 @@ with a self-serve button. That is what stops a big company paying EC$10 to adver
 - Edit listing: **"Add a special offer · EC$10 / month"** -> title (about 30 characters), offer image (framed like other
   photos), short description, end date, and a choice to also appear in the Specials row (EC$25) -> Checkout -> Pay -> live.
 - Ends by itself on the end date or when the paid month runs out; renew or swap in a new special.
+- Where merchants find it (owner 2026-12-05): Account, on each listing card, a small **"Add a special"** button (Business
+  plan: "Add your free special", no Checkout). Once a special exists, the button becomes its status line ("Special on
+  until 12 Dec" / "Special off · switch back on"), and that is where they switch it off or back on. Edit listing keeps
+  the same entry. The merchant welcome tour gets one extra step pointing at it. Nothing new in the ☰ menu.
+- Only merchants with an active plan, only on live listings (not paused, deleted or away).
+- Approved demo of the flow (not the app): `docs/design/specials-demo.html` (2026-12-05). Build what it shows.
+
+**Days on, days off, and the lock (owner 2026-12-05):**
+- The payment buys one special for one month (from the day paid). When publishing, the merchant picks how many days it
+  runs (e.g. 7). After those days it switches off by itself.
+- While the paid month lasts, the merchant can switch the SAME special off early or back on (choosing more days, never
+  past the end of the paid month). Unused days never roll over: everything stops at the end of the paid month.
+- Once published, a special is LOCKED: photo, title and description can never be changed by the merchant (otherwise
+  one EC$10 payment could carry a new special every week). A new special = a new payment.
+- Spelling mistakes: the merchant messages Servly (Contact support) and the owner fixes it in Admin.
+- The free Business-plan special follows exactly the same rules.
 
 **Rules:**
 - One special per listing at a time; per LISTING, not per business.

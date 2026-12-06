@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servly Specials: demo (not real)</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root { --blue:#0072C6; --red:#CE1126; --black:#111111; --gold:#FCD116; --text:#14212B; --bg:#FAFAF7; --navy:#0B3A63; --muted:#5B6B78; --line:#E3E6E8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#E9ECEE; color:var(--text); font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1,h2,h3 { font-family:"Bricolage Grotesque", system-ui, sans-serif; margin:0; }
+  .demo-bar { background:var(--navy); color:#fff; padding:14px 20px; display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; }
+  .demo-bar h1 { font-size:20px; }
+  .demo-bar .note { color:#C9D6E2; font-size:13px; flex:1 1 260px; }
+  .clock { display:flex; gap:8px; align-items:center; background:rgba(255,255,255,.1); padding:6px 8px 6px 14px; border-radius:999px; }
+  .clock b { font-weight:600; }
+  .clock button { background:var(--gold); color:var(--black); border:0; border-radius:999px; padding:6px 12px; font-weight:600; cursor:pointer; }
+  .clock button.ghost { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.4); }
+  .ribbon { height:3px; background:linear-gradient(90deg,var(--blue) 0 40%, #fff 40% 44%, var(--red) 44% 48%, var(--black) 48% 49.5%, var(--gold) 49.5% 50.5%, var(--black) 50.5% 52%, var(--red) 52% 56%, #fff 56% 60%, var(--blue) 60%); }
+  .stage { display:flex; flex-wrap:wrap; justify-content:center; gap:28px; padding:24px 16px 40px; }
+  .col { width:380px; max-width:100%; }
+  .col > h2 { font-size:17px; margin:0 0 4px 6px; }
+  .col > p { margin:0 0 10px 6px; color:var(--muted); font-size:13px; }
+  .phone { background:var(--bg); border-radius:28px; border:8px solid #1C2630; height:720px; overflow:auto; position:relative; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid var(--line); background:#fff; position:sticky; top:0; z-index:2; }
+  .topbar .logo { font-family:"Bricolage Grotesque"; font-weight:800; color:var(--blue); }
+  .topbar span { color:var(--muted); font-size:13px; }
+  .pad { padding:16px; }
+  label.f { display:block; font-weight:600; margin:14px 0 6px; }
+  input[type=text], textarea { width:100%; border:1px solid #C9D0D5; border-radius:10px; padding:10px 12px; font:inherit; background:#fff; }
+  textarea { resize:none; height:64px; }
+  .count { color:var(--muted); font-size:12px; text-align:right; }
+  .pics { display:flex; gap:8px; }
+  .pic { flex:1; aspect-ratio:1.6; border-radius:10px; border:2px solid transparent; cursor:pointer; display:grid; place-items:center; font-size:30px; }
+  .pic.on { border-color:var(--blue); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:1px solid #C9D0D5; background:#fff; border-radius:999px; padding:7px 13px; cursor:pointer; font:inherit; }
+  .chip.on { background:var(--blue); color:#fff; border-color:var(--blue); }
+  .chip:disabled { opacity:.4; cursor:not-allowed; }
+  .row-opt { display:flex; gap:10px; align-items:flex-start; background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:14px; cursor:pointer; }
+  .row-opt input { margin-top:3px; width:18px; height:18px; }
+  .hint { color:var(--muted); font-size:13px; }
+  .btn { display:block; width:100%; border:0; border-radius:12px; padding:13px; font:inherit; font-weight:700; cursor:pointer; margin-top:16px; }
+  .btn.blue { background:var(--blue); color:#fff; }
+  .btn.line { background:#fff; color:var(--blue); border:1.5px solid var(--blue); }
+  .btn.red { background:#fff; color:var(--red); border:1.5px solid var(--red); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .offer-img { aspect-ratio:1.6; display:grid; place-items:center; font-size:56px; }
+  .lock { display:flex; gap:8px; background:#F3F5F6; border-radius:10px; padding:10px 12px; font-size:13px; color:var(--muted); margin-top:12px; }
+  .status { display:flex; align-items:center; gap:8px; font-weight:700; margin-bottom:4px; }
+  .dot { width:10px; height:10px; border-radius:50%; }
+  .dot.on { background:#1E9E5A; } .dot.off { background:#9AA5AE; }
+  .meter { height:8px; background:#E3E6E8; border-radius:99px; overflow:hidden; margin:10px 0 4px; display:flex; }
+  .meter i { display:block; height:100%; }
+  .legend { display:flex; gap:12px; font-size:12px; color:var(--muted); }
+  .legend span::before { content:""; display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:4px; vertical-align:middle; background:var(--c); }
+  .ended { background:#FFF6F6; border:1px solid #F3C4CA; border-radius:12px; padding:14px; }
+  /* customer side */
+  .hero { background:var(--navy); color:#fff; padding:18px 16px 16px; }
+  .hero h3 { font-size:20px; line-height:1.15; }
+  .search { margin-top:12px; display:flex; gap:6px; }
+  .search div { flex:1; background:#fff; color:var(--muted); border-radius:10px; padding:9px 12px; font-size:13px; }
+  .search b { background:var(--gold); color:var(--black); border-radius:10px; padding:9px 12px; font-size:13px; }
+  .rowhead { font-family:"Bricolage Grotesque"; font-weight:700; font-size:17px; margin:18px 16px 8px; }
+  .rowcards { display:flex; gap:10px; overflow-x:auto; padding:0 16px 4px; }
+  .lc { flex:0 0 150px; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; cursor:pointer; }
+  .lc .cv { aspect-ratio:1.6; display:grid; place-items:center; font-size:30px; }
+  .lc .b { padding:8px 9px 9px; font-size:12px; }
+  .lc .t { font-weight:700; font-size:13px; line-height:1.25; height:32px; overflow:hidden; }
+  .lc .p { display:flex; justify-content:space-between; align-items:center; margin-top:4px; }
+  .tag { background:var(--gold); color:var(--black); font-weight:700; font-size:10.5px; border-radius:6px; padding:2px 6px; }
+  .empty-row { margin:0 16px; color:var(--muted); font-size:13px; border:1px dashed #C9D0D5; border-radius:12px; padding:12px; }
+  .listing-cover { aspect-ratio:1.6; display:grid; place-items:center; font-size:60px; background:#DCEBF7; }
+  .lh { padding:14px 16px 0; }
+  .lh h3 { font-size:21px; }
+  .meta { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:6px; }
+  .stars { color:#C99A00; font-weight:700; }
+  .schip { display:inline-flex; align-items:center; gap:6px; background:#FFF8D6; border:1.5px solid var(--gold); border-radius:999px; padding:5px 11px; font-weight:700; font-size:13px; cursor:pointer; }
+  .schip small { font-weight:500; color:var(--muted); }
+  .schip.glow { animation:glow 1.1s ease-in-out 3; }
+  @keyframes glow { 50% { box-shadow:0 0 0 6px rgba(252,209,22,.45); } }
+  @media (prefers-reduced-motion: reduce) { .schip.glow { animation:none; } }
+  .sheet-bg { position:absolute; inset:0; background:rgba(17,17,17,.45); display:flex; align-items:flex-end; z-index:5; }
+  .sheet { background:#fff; width:100%; border-radius:20px 20px 0 0; overflow:hidden; }
+  .x { position:absolute; right:12px; top:12px; background:rgba(0,0,0,.5); color:#fff; border:0; border-radius:50%; width:32px; height:32px; font-size:18px; cursor:pointer; }
+  .tabs { display:flex; gap:6px; margin:0 0 10px 6px; }
+  .tabs button { border:1px solid #C9D0D5; background:#fff; border-radius:999px; padding:5px 12px; cursor:pointer; font:inherit; font-size:13px; }
+  .tabs button.on { background:var(--text); color:#fff; border-color:var(--text); }
+  .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--text); color:#fff; padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; }
+  .toast.show { opacity:1; }
+  button:focus-visible, .lc:focus-visible, .schip:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <h1>Specials: how it would work</h1>
+  <div class="note">A demo only. Nothing here is in the app or on the website, and nothing is paid or saved.</div>
+  <div class="clock">Demo day: <b id="today"></b>
+    <button id="d1">+1 day</button><button id="d7">+1 week</button><button class="ghost" id="reset">Start over</button>
+  </div>
+</div>
+<div class="ribbon"></div>
+
+<div class="stage">
+  <div class="col">
+    <h2>The business</h2>
+    <p>Edit listing → Add a special offer</p>
+    <div class="phone" id="merchant"></div>
+  </div>
+  <div class="col">
+    <h2>Customers</h2>
+    <div class="tabs"><button id="tHome" class="on">Home</button><button id="tListing">Listing page</button></div>
+    <div class="phone" id="customer"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const START = new Date(2026, 11, 5);
+const PICS = [
+  { e:'💅', bg:'linear-gradient(135deg,#FCE3EC,#F7B9CF)' },
+  { e:'🎄', bg:'linear-gradient(135deg,#DFF3E4,#9FD8B0)' },
+  { e:'🎁', bg:'linear-gradient(135deg,#FFF3C4,#FCD116)' },
+];
+let s;
+function reset() {
+  s = { day:0, published:false, title:'Christmas nails special', desc:'Full set with gel and a festive design, EC$80 (usually EC$110).',
+        pic:0, days:7, row:true, paidDay:null, onUntil:null, used:0, tab:'home', glow:true, sheet:false };
+  render();
+}
+const dateOf = d => { const x = new Date(START); x.setDate(x.getDate() + d); return x; };
+const fmt = d => dateOf(d).toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
+// Paid month: from the day paid to the same date next month (last day included is the day before).
+function monthEnd() { const p = dateOf(s.paidDay); const e = new Date(p); e.setMonth(e.getMonth()+1); return Math.round((e - START) / 864e5); }
+const isOn = () => s.published && s.onUntil !== null && s.day < s.onUntil && s.day < monthEnd();
+const ended = () => s.published && s.day >= monthEnd();
+const daysLeftInMonth = () => monthEnd() - s.day;
+const price = () => s.row ? 25 : 10;
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),2400); }
+
+function dayChips(max, chosen) {
+  const opts = [3, 7, 14];
+  return `<div class="chips">${opts.map(n => `<button class="chip ${chosen===n?'on':''}" data-days="${n}" ${n>max?'disabled':''}>${n} days</button>`).join('')}
+    <button class="chip ${chosen==='rest'?'on':''}" data-days="rest">Rest of the month (${max} days)</button></div>`;
+}
+
+function renderMerchant() {
+  const m = document.getElementById('merchant');
+  const top = `<div class="topbar"><span>← Back</span><span class="logo">Servly</span><span>☰</span></div>`;
+  if (!s.published) {
+    m.innerHTML = top + `<div class="pad">
+      <h3 style="font-size:20px">Add a special offer</h3>
+      <div class="hint">For "Nails by Keisha" · Gel nails</div>
+      <label class="f">Name of your special</label>
+      <input type="text" id="title" maxlength="30" value="${esc(s.title)}"><div class="count"><span id="tc">${s.title.length}</span> of 30</div>
+      <label class="f">Offer photo</label>
+      <div class="pics">${PICS.map((p,i)=>`<button class="pic ${s.pic===i?'on':''}" data-pic="${i}" style="background:${p.bg}" aria-label="Photo ${i+1}">${p.e}</button>`).join('')}</div>
+      <label class="f">What's the deal?</label>
+      <textarea id="desc" maxlength="140">${esc(s.desc)}</textarea>
+      <label class="f">How many days should it run?</label>
+      ${dayChips(31, s.days)}
+      <div class="hint" style="margin-top:6px">It switches off by itself after these days. You can switch it back on any time this month.</div>
+      <label class="row-opt"><input type="checkbox" id="row" ${s.row?'checked':''}>
+        <span><b>Also show it in "This week's specials" on Home</b><br><span class="hint">EC$25 / month instead of EC$10</span></span></label>
+      <div class="lock">🔒 <span>Once it's published, the photo, name and words can't be changed. To fix a spelling mistake, message Servly support.</span></div>
+      <button class="btn blue" id="pay">Pay EC$${price()} and publish</button>
+      <div class="hint" style="text-align:center;margin-top:6px">Covers one special for one month, from today.</div>
+    </div>`;
+    m.querySelector('#title').oninput = e => { s.title = e.target.value; m.querySelector('#tc').textContent = s.title.length; renderCustomer(); };
+    m.querySelector('#desc').oninput = e => { s.desc = e.target.value; };
+    m.querySelectorAll('[data-pic]').forEach(b => b.onclick = () => { s.pic = +b.dataset.pic; render(); });
+    m.querySelectorAll('[data-days]').forEach(b => b.onclick = () => { s.days = b.dataset.days==='rest' ? 'rest' : +b.dataset.days; render(); });
+    m.querySelector('#row').onchange = e => { s.row = e.target.checked; render(); };
+    m.querySelector('#pay').onclick = () => {
+      if (!s.title.trim()) return toast('Give your special a name first');
+      s.published = true; s.paidDay = s.day;
+      const n = s.days==='rest' ? daysLeftInMonth() : Math.min(s.days, daysLeftInMonth());
+      s.onUntil = s.day + n; s.glow = true; toast(`Paid EC$${price()}. Your special is live for ${n} days.`); render();
+    };
+    return;
+  }
+  const p = PICS[s.pic];
+  const end = monthEnd();
+  let statusHtml;
+  if (ended()) {
+    statusHtml = `<div class="ended"><b>Your special month has ended.</b><br><span class="hint">Paid month: ${fmt(s.paidDay)} to ${fmt(end-1)}. Days you didn't use don't carry over.</span>
+      <button class="btn blue" id="newSpecial">Make a new special</button></div>`;
+  } else if (isOn()) {
+    const left = Math.min(s.onUntil, end) - s.day;
+    statusHtml = `<div class="status"><i class="dot on"></i>On: customers can see it</div>
+      <div class="hint">Switches off by itself after <b>${fmt(Math.min(s.onUntil,end)-1)}</b> (${left} day${left===1?'':'s'} left).</div>
+      <button class="btn red" id="off">Switch off now</button>`;
+  } else {
+    const max = daysLeftInMonth();
+    statusHtml = `<div class="status"><i class="dot off"></i>Off: customers can't see it</div>
+      <div class="hint">You can switch the same special back on until ${fmt(end-1)} (${max} day${max===1?'':'s'} left in your paid month).</div>
+      <label class="f">Switch it back on for</label>${dayChips(max, s.days)}
+      <button class="btn blue" id="on">Switch back on</button>`;
+  }
+  // month meter
+  const total = end - s.paidDay, past = Math.min(s.day, end) - s.paidDay;
+  const onDays = isOn() ? Math.min(s.onUntil, end) - s.day : 0;
+  const meter = `<div class="meter"><i style="width:${past/total*100}%;background:#9AA5AE"></i><i style="width:${onDays/total*100}%;background:#1E9E5A"></i></div>
+    <div class="legend"><span style="--c:#9AA5AE">Gone</span><span style="--c:#1E9E5A">Booked on</span><span style="--c:#E3E6E8">Left this month</span></div>`;
+  m.innerHTML = top + `<div class="pad">
+    <h3 style="font-size:20px">Your special</h3>
+    <div class="hint">Paid EC$${price()} on ${fmt(s.paidDay)} · month ends ${fmt(end-1)}</div>
+    ${meter}
+    <div class="card" style="margin-top:14px">
+      <div class="offer-img" style="background:${p.bg}">${p.e}</div>
+      <div class="pad" style="padding:12px 14px">
+        <b>${esc(s.title)}</b><div class="hint">${esc(s.desc)}</div>
+        ${s.row ? '<div class="hint" style="margin-top:4px">Also in "This week\'s specials" on Home</div>' : ''}
+      </div>
+    </div>
+    <div class="lock">🔒 <span>Locked. The photo, name and words can't be changed. To fix a spelling mistake, message Servly support. For a different special, make a new one.</span></div>
+    <div style="margin-top:16px">${statusHtml}</div>
+  </div>`;
+  const q = id => m.querySelector('#'+id);
+  if (q('off')) q('off').onclick = () => { s.onUntil = s.day; toast('Switched off. You can switch it back on this month.'); render(); };
+  m.querySelectorAll('[data-days]').forEach(b => b.onclick = () => { s.days = b.dataset.days==='rest' ? 'rest' : +b.dataset.days; render(); });
+  if (q('on')) q('on').onclick = () => {
+    const n = s.days==='rest' ? daysLeftInMonth() : Math.min(s.days, daysLeftInMonth());
+    s.onUntil = s.day + n; s.glow = true; toast(`On again for ${n} days. No extra charge.`); render(); };
+  if (q('newSpecial')) q('newSpecial').onclick = () => { s.published=false; s.onUntil=null; s.title=''; s.desc=''; s.days=7; render(); };
+}
+
+function cardHtml(c, special) {
+  return `<div class="lc" tabindex="0" data-open="${c.me?1:0}"><div class="cv" style="background:${c.bg}">${c.e}</div><div class="b">
+    <div class="t">${c.t}</div><div style="color:var(--muted)">${c.b}</div>
+    <div class="p"><span>${c.p}</span>${special?'<span class="tag">Special</span>':''}</div></div></div>`;
+}
+function renderCustomer() {
+  const c = document.getElementById('customer');
+  const on = isOn();
+  const me = { me:true, t:'Gel nails', b:'Nails by Keisha', p:'From EC$60', e:PICS[s.pic].e, bg:PICS[s.pic].bg };
+  const meCover = { ...me, e:'💅', bg:'#F7D5E2' };
+  const others = [
+    { t:'Wedding photography', b:'Island Lens', p:'From EC$900', e:'📷', bg:'#DCEBF7' },
+    { t:'Home cleaning', b:'Sparkle Clean', p:'EC$150', e:'🧽', bg:'#E3F1EA' },
+    { t:'Catering for parties', b:'Auntie Bev\'s Kitchen', p:'Ask for price', e:'🍲', bg:'#FFF0D9' },
+  ];
+  const top = `<div class="topbar"><span>${s.tab==='home'?'':'← Back'}</span><span class="logo">Servly</span><span>☰</span></div>`;
+  if (s.tab === 'home') {
+    const specialsRow = on && s.row
+      ? `<div class="rowhead">This week's specials</div><div class="rowcards">${cardHtml({ ...me, t:esc(s.title) }, true)}
+          ${cardHtml({ t:'Carnival braids special', b:'Braids by Tasha', p:'EC$120', e:'💇🏾', bg:'#EDE3F7' }, true)}</div>`
+      : `<div class="rowhead" style="color:var(--muted)">This week's specials</div><div class="empty-row">Keisha's special isn't here right now (${on ? 'she chose the EC$10 special, without this row' : 'it is switched off'}). Other businesses' specials would still show.</div>`;
+    c.innerHTML = top + `<div class="hero"><h3>Whatever you need, someone's ready.</h3><div class="search"><div>What do you need?</div><b>Search services</b></div></div>
+      ${specialsRow}
+      <div class="rowhead">More local services</div>
+      <div class="rowcards">${cardHtml(meCover, on)}${others.map(o => cardHtml(o,false)).join('')}</div>
+      <p class="hint" style="margin:16px">Tap Keisha's card to open her listing.</p>`;
+    c.querySelectorAll('[data-open="1"]').forEach(el => el.onclick = () => { s.tab='listing'; s.glow=true; render(); });
+    return;
+  }
+  const p = PICS[s.pic];
+  c.innerHTML = top + `<div class="listing-cover">💅</div>
+    <div class="lh"><h3>Gel nails</h3><div style="color:var(--blue);font-weight:600">Nails by Keisha</div>
+      <div class="hint">All Saints · St. George</div>
+      <div class="meta"><span class="stars">★ 4.8</span><span class="hint">(23)</span><b>From EC$60</b>
+        ${on ? `<button class="schip ${s.glow?'glow':''}" id="chip">🏷️ ${esc(s.title)} <small>· Ends ${fmt(Math.min(s.onUntil,monthEnd())-1)}</small></button>` : ''}</div>
+      ${on ? '' : '<p class="hint" style="margin-top:10px">No special showing right now, so the chip is gone. Everything else stays the same.</p>'}
+      <p style="margin-top:12px">Gel, acrylic and nail art. Walk-ins welcome on Saturdays.</p>
+      <button class="btn blue">Send a note</button></div>
+    ${s.sheet && on ? `<div class="sheet-bg" id="bg"><div class="sheet" style="position:relative">
+      <button class="x" id="x" aria-label="Close">×</button>
+      <div class="offer-img" style="background:${p.bg}">${p.e}</div>
+      <div class="pad"><h3 style="font-size:19px">${esc(s.title)}</h3><div class="hint">Nails by Keisha · Ends ${fmt(Math.min(s.onUntil,monthEnd())-1)}</div>
+        <p>${esc(s.desc)}</p><button class="btn blue" id="ask">Ask about this offer</button></div></div></div>` : ''}`;
+  s.glow = false;
+  const q = id => c.querySelector('#'+id);
+  if (q('chip')) q('chip').onclick = () => { s.sheet = true; renderCustomer(); };
+  if (q('x')) q('x').onclick = () => { s.sheet = false; renderCustomer(); };
+  if (q('bg')) q('bg').onclick = e => { if (e.target.id==='bg') { s.sheet=false; renderCustomer(); } };
+  if (q('ask')) q('ask').onclick = () => toast(`Starts a note: "Hi, I'm interested in your ${s.title}."`);
+}
+
+function render() {
+  document.getElementById('today').textContent = fmt(s.day);
+  document.getElementById('tHome').classList.toggle('on', s.tab==='home');
+  document.getElementById('tListing').classList.toggle('on', s.tab==='listing');
+  renderMerchant(); renderCustomer();
+}
+document.getElementById('d1').onclick = () => { const was = isOn(); s.day += 1; if (was && !isOn()) toast(ended() ? 'The paid month is over.' : 'The special switched off by itself.'); render(); };
+document.getElementById('d7').onclick = () => { const was = isOn(); s.day += 7; if (was && !isOn()) toast(ended() ? 'The paid month is over.' : 'The special switched off by itself.'); render(); };
+document.getElementById('reset').onclick = reset;
+document.getElementById('tHome').onclick = () => { s.tab='home'; s.sheet=false; render(); };
+document.getElementById('tListing').onclick = () => { s.tab='listing'; s.glow=true; render(); };
+reset();
+</script>
+</body>
+</html>

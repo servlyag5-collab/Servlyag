@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servly Jobs: demo (not real)</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root { --blue:#0072C6; --red:#CE1126; --black:#111111; --gold:#FCD116; --text:#14212B; --bg:#FAFAF7; --navy:#0B3A63; --muted:#5B6B78; --line:#E3E6E8; --green:#1E9E5A; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#E9ECEE; color:var(--text); font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1,h2,h3 { font-family:"Bricolage Grotesque", system-ui, sans-serif; margin:0; }
+  .demo-bar { background:var(--navy); color:#fff; padding:14px 20px; display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; }
+  .demo-bar h1 { font-size:20px; }
+  .demo-bar .note { color:#C9D6E2; font-size:13px; flex:1 1 240px; }
+  .ctrl { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:rgba(255,255,255,.1); padding:6px 8px 6px 14px; border-radius:999px; }
+  .ctrl button { background:var(--gold); color:var(--black); border:0; border-radius:999px; padding:6px 12px; font-weight:600; cursor:pointer; font:inherit; font-size:14px; }
+  .ctrl button.ghost { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.4); }
+  .ctrl select { border-radius:999px; border:0; padding:6px 10px; font:inherit; font-size:14px; }
+  .ribbon { height:3px; background:linear-gradient(90deg,var(--blue) 0 40%, #fff 40% 44%, var(--red) 44% 48%, var(--black) 48% 49.5%, var(--gold) 49.5% 50.5%, var(--black) 50.5% 52%, var(--red) 52% 56%, #fff 56% 60%, var(--blue) 60%); }
+  .stage { display:flex; justify-content:center; padding:24px 16px 40px; }
+  .phone { width:390px; max-width:100%; background:var(--bg); border-radius:28px; border:8px solid #1C2630; height:760px; overflow:auto; position:relative; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid var(--line); background:#fff; position:sticky; top:0; z-index:3; }
+  .topbar .logo { font-family:"Bricolage Grotesque"; font-weight:800; color:var(--blue); }
+  .topbar .back { color:var(--muted); font-size:13px; cursor:pointer; background:none; border:0; font:inherit; font-size:13px; min-width:52px; text-align:left; }
+  .pad { padding:16px; }
+  .h { font-size:22px; }
+  .hint { color:var(--muted); font-size:13px; }
+  .create { display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:#fff; border:1.5px dashed var(--blue); border-radius:14px; padding:14px; cursor:pointer; font:inherit; margin-top:14px; }
+  .create .plus { width:38px; height:38px; border-radius:50%; background:var(--blue); color:#fff; display:grid; place-items:center; font-size:22px; flex:none; }
+  .filters { display:flex; gap:8px; overflow-x:auto; margin:16px 0 4px; }
+  .chip { border:1px solid #C9D0D5; background:#fff; border-radius:999px; padding:7px 13px; cursor:pointer; font:inherit; font-size:14px; white-space:nowrap; }
+  .chip.on { background:var(--blue); color:#fff; border-color:var(--blue); }
+  .job { display:block; width:100%; text-align:left; background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:10px; cursor:pointer; font:inherit; color:inherit; }
+  .job .t { font-family:"Bricolage Grotesque"; font-weight:700; font-size:17px; }
+  .job .who { color:var(--blue); font-weight:600; font-size:14px; }
+  .meta { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .pill { background:#EEF4FA; color:#0B4F86; border-radius:8px; padding:3px 8px; font-size:12px; font-weight:600; }
+  .pill.pay { background:#FFF8D6; color:#5A4700; }
+  .pill.mine { background:var(--text); color:#fff; }
+  .closes { font-size:12px; color:var(--muted); margin-top:8px; }
+  label.f { display:block; font-weight:600; margin:14px 0 6px; }
+  input[type=text], input[type=email], textarea, select.in { width:100%; border:1px solid #C9D0D5; border-radius:10px; padding:10px 12px; font:inherit; background:#fff; }
+  textarea { resize:none; height:90px; }
+  .btn { display:block; width:100%; border:0; border-radius:12px; padding:13px; font:inherit; font-weight:700; cursor:pointer; margin-top:16px; }
+  .btn.blue { background:var(--blue); color:#fff; }
+  .btn.red { background:#fff; color:var(--red); border:1.5px solid var(--red); }
+  .btn.line { background:#fff; color:var(--blue); border:1.5px solid var(--blue); }
+  .box { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:14px; }
+  .line { display:flex; justify-content:space-between; padding:6px 0; }
+  .line.total { border-top:1px solid var(--line); margin-top:6px; padding-top:10px; font-weight:700; }
+  .free { background:#E7F6EE; color:#145C38; border-radius:10px; padding:10px 12px; font-size:14px; margin-top:12px; }
+  .mail { background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-top:14px; font-size:14px; }
+  .mail div { padding:9px 12px; border-bottom:1px solid var(--line); }
+  .mail div:last-child { border-bottom:0; white-space:pre-wrap; }
+  .mail b { color:var(--muted); font-weight:600; display:inline-block; width:62px; }
+  .status { display:flex; align-items:center; gap:8px; font-weight:700; }
+  .dot { width:10px; height:10px; border-radius:50%; }
+  .report { background:none; border:0; color:var(--muted); text-decoration:underline; cursor:pointer; font:inherit; font-size:13px; margin-top:18px; }
+  .empty { color:var(--muted); border:1px dashed #C9D0D5; border-radius:12px; padding:14px; margin-top:10px; }
+  .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--text); color:#fff; padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; max-width:90vw; }
+  .toast.show { opacity:1; }
+  button:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <h1>Jobs: how it would work</h1>
+  <div class="note">A demo only. Nothing here is in the app or on the website, and nothing is paid, sent or saved.</div>
+  <div class="ctrl">You are:
+    <select id="who">
+      <option value="premium">Business plan merchant</option>
+      <option value="basic">Starter or Growth merchant</option>
+      <option value="customer">A customer (no listing)</option>
+    </select>
+    Day: <b id="today" style="color:#fff"></b>
+    <button id="d7">+1 week</button><button class="ghost" id="reset">Start over</button>
+  </div>
+</div>
+<div class="ribbon"></div>
+<div class="stage"><div class="phone" id="phone"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const START = new Date(2026, 11, 5);
+const dateOf = d => { const x = new Date(START); x.setDate(x.getDate() + d); return x; };
+const fmt = d => dateOf(d).toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const ME = { premium:'Island Lens Photography', basic:'Sparkle Clean', customer:'Marcia J.' };
+let s;
+function reset() {
+  s = { day:0, who:document.getElementById('who').value, screen:'home', menu:false, filter:'All', open:null, freeUsed:0, draft:null,
+    jobs:[
+      { id:1, t:'Cashier', who:'Bayside Supermarket', type:'Full-time', pay:'EC$12 / hour', place:'St. John\'s', closes:20, paidUntil:30, on:true, email:'jobs@bayside.example', desc:'Friendly cashier for day shifts. Some weekends. Experience helps but we will train you.' },
+      { id:2, t:'Weekend kitchen help', who:'Auntie Bev\'s Kitchen', type:'Part-time', pay:'', place:'All Saints', closes:9, paidUntil:30, on:true, email:'bev@example.com', desc:'Saturday and Sunday prep for catering orders. Must be on time and love cooking.' },
+      { id:3, t:'Carnival photography assistant', who:'Yonnie J\'s Photo Media Events', type:'Temporary', pay:'EC$300 / day', place:'St. John\'s', closes:40, paidUntil:30, on:true, email:'hire@example.com', desc:'Help carry gear, manage memory cards and keep groups organised during Carnival events.' },
+    ] };
+  render();
+}
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),2600); }
+const live = j => j.on && s.day < j.closes && s.day < j.paidUntil;
+const isFree = () => s.who === 'premium' && s.freeUsed < 1;
+
+function topBar(back) {
+  return `<div class="topbar"><button class="back" ${back?'id="back"':''}>${back?'← Back':''}</button><span class="logo">Servly</span><span>☰</span></div>`;
+}
+
+function homeScreen() {
+  const items = [
+    ['Browse', 'Find local services'],
+    ['Messages', ''],
+    ...(s.who === 'customer' ? [] : [['Bookings', '']]),
+    ['Jobs', 'Find work or post a job', true],
+    ...(s.who === 'customer' ? [['Run a business?', 'List your services on Servly']] : [['Merchant view', '']]),
+    ['Account', ''],
+    ['How to use Servly', ''],
+    ['Log out', ''],
+  ];
+  return `<div class="topbar"><span style="min-width:52px"></span><span class="logo">Servly</span><button class="back" id="menuBtn" style="text-align:right;font-size:20px;color:var(--text)" aria-label="Menu">☰</button></div>
+    <div style="background:var(--navy);color:#fff;padding:18px 16px 16px"><h3 style="font-size:20px;line-height:1.15">Whatever you need, someone's ready.</h3>
+      <div style="margin-top:12px;display:flex;gap:6px"><div style="flex:1;background:#fff;color:var(--muted);border-radius:10px;padding:9px 12px;font-size:13px">What do you need?</div><b style="background:var(--gold);color:var(--black);border-radius:10px;padding:9px 12px;font-size:13px">Search services</b></div></div>
+    <div class="pad"><div class="hint">Home (listings would be here). Tap ☰ at the top right.</div></div>
+    ${s.menu ? `<div id="menuBg" style="position:absolute;inset:0;background:rgba(17,17,17,.35);z-index:4">
+      <div style="position:absolute;right:10px;top:52px;width:250px;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.2);overflow:hidden">
+      ${items.map(([t, sub, isJobs]) => `<button ${isJobs ? 'id="jobsItem"' : ''} style="display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:${isJobs ? '#FFF8D6' : '#fff'};padding:11px 14px;font:inherit;cursor:${isJobs ? 'pointer' : 'default'}">
+        <b style="font-weight:${isJobs ? 700 : 500}">${t}</b>${isJobs ? ' <span class="tag" style="background:var(--gold);border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700">New</span>' : ''}${sub ? `<div class="hint">${sub}</div>` : ''}</button>`).join('')}
+      </div></div>` : ''}`;
+}
+function listScreen() {
+  const types = ['All','Full-time','Part-time','Temporary'];
+  const shown = s.jobs.filter(live).filter(j => s.filter==='All' || j.type===s.filter);
+  const mine = s.jobs.filter(j => j.mine);
+  return topBar(true) + `<div class="pad">
+    <h2 class="h">Jobs</h2>
+    <div class="hint">Work going in Antigua and Barbuda</div>
+    <button class="create" id="create"><span class="plus">+</span><span><b>Create your own job listing</b><br>
+      <span class="hint">${isFree() ? 'Your first job this month is free with your Business plan' : 'EC$25 per job, runs for one month'}</span></span></button>
+    ${mine.length ? `<button class="chip" id="myjobs" style="margin-top:10px">My job listings (${mine.length})</button>` : ''}
+    <div class="filters">${types.map(t => `<button class="chip ${s.filter===t?'on':''}" data-f="${t}">${t}</button>`).join('')}</div>
+    ${shown.length ? shown.map(j => `<button class="job" data-open="${j.id}">
+      <div class="t">${esc(j.t)}</div><div class="who">${esc(j.who)}</div>
+      <div class="meta"><span class="pill">${j.type}</span>${j.pay?`<span class="pill pay">${esc(j.pay)}</span>`:''}<span class="pill">📍 ${esc(j.place)}</span>${j.mine?'<span class="pill mine">Yours</span>':''}</div>
+      <div class="closes">Closes ${fmt(j.closes-1)}</div></button>`).join('') : '<div class="empty">No jobs here right now. Check back soon.</div>'}
+  </div>`;
+}
+
+function jobScreen() {
+  const j = s.jobs.find(x => x.id === s.open);
+  const subject = `Job application via Servly AG: ${j.t}`;
+  return topBar(true) + `<div class="pad">
+    <h2 class="h">${esc(j.t)}</h2><div class="who" style="color:var(--blue);font-weight:600">${esc(j.who)}</div>
+    <div class="meta"><span class="pill">${j.type}</span>${j.pay?`<span class="pill pay">${esc(j.pay)}</span>`:'<span class="pill pay">Pay: ask</span>'}<span class="pill">📍 ${esc(j.place)}</span></div>
+    <p>${esc(j.desc)}</p>
+    <div class="hint">Closes ${fmt(j.closes-1)}</div>
+    ${j.mine ? '<div class="free" style="background:#EEF4FA;color:#0B4F86">This is your job listing. People apply by email.</div>' :
+      `<button class="btn blue" id="apply">Send resume</button>
+       <div class="hint" style="margin-top:8px">Opens your own email app. Attach your resume there. Servly never stores resumes.</div>
+       <div id="mail"></div>`}
+    <button class="report" id="report">Report this job</button>
+  </div>`;
+}
+
+function createScreen() {
+  const d = s.draft || (s.draft = { t:'Sales assistant', type:'Part-time', pay:'', place:'St. John\'s', email:'', desc:'Help customers in the shop on weekdays, 9 to 2.', closeDays:21 });
+  return topBar(true) + `<div class="pad">
+    <h2 class="h">Create a job listing</h2>
+    <div class="hint">Posted as <b>${esc(ME[s.who])}</b></div>
+    <label class="f">Job title</label><input type="text" id="t" maxlength="60" value="${esc(d.t)}">
+    <label class="f">Type of job</label>
+    <div class="filters" style="margin:0">${['Full-time','Part-time','Temporary'].map(t => `<button class="chip ${d.type===t?'on':''}" data-type="${t}">${t}</button>`).join('')}</div>
+    <label class="f">Pay <span class="hint">(optional)</span></label><input type="text" id="pay" placeholder="e.g. EC$12 / hour" value="${esc(d.pay)}">
+    <label class="f">Town or village</label><input type="text" id="place" value="${esc(d.place)}">
+    <label class="f">What's the job?</label><textarea id="desc">${esc(d.desc)}</textarea>
+    <label class="f">Email for applications</label><input type="email" id="email" placeholder="you@example.com" value="${esc(d.email)}">
+    <label class="f">Closing date</label>
+    <div class="filters" style="margin:0">${[7,14,21,30].map(n => `<button class="chip ${d.closeDays===n?'on':''}" data-close="${n}">${n===30?'End of the month':'In '+n+' days'}</button>`).join('')}</div>
+    <div class="hint" style="margin-top:6px">After the closing date the job hides by itself.</div>
+    <button class="btn blue" id="next">${isFree() ? 'Post my free job' : 'Continue to payment'}</button>
+  </div>`;
+}
+
+function checkoutScreen() {
+  return topBar(true) + `<div class="pad">
+    <h2 class="h">Checkout</h2>
+    <div class="box"><div class="line"><span>Job listing, 1 month</span><span>EC$25.00</span></div>
+      <div class="hint">${esc(s.draft.t)}</div>
+      <div class="line total"><span>Total</span><span>EC$25.00</span></div></div>
+    ${s.who==='premium' ? '<div class="hint" style="margin-top:10px">You already used this month\'s free job from your Business plan.</div>' : ''}
+    <button class="btn blue" id="pay">Pay EC$25.00</button>
+    <div class="hint" style="text-align:center;margin-top:6px">Card payment on the Servly payment page (in the demo nothing is charged).</div>
+  </div>`;
+}
+
+function cardScreen() {
+  const ph = l => '<div style="border:1px solid #C9D0D5;border-radius:10px;padding:10px 12px;color:#9AA5AE;background:#F3F5F6;margin-top:8px">'+l+'</div>';
+  return topBar(true) + '<div class="pad"><h2 class="h">Pay by card</h2>'
+    + '<div class="hint">In the real app this is the bank&#39;s secure payment page (ACB / CyberSource). The amount is set by Servly; nobody types it.</div>'
+    + '<div class="box"><div class="line total" style="border:0;margin:0;padding:0"><span>Servly AG · Job listing</span><span>EC$25.00</span></div>'
+    + ph('Card number') + ph('Expiry date (MM/YY)') + ph('Security code (CVV)') + ph('Name on card')
+    + '<div class="hint" style="margin-top:8px">Visa or Mastercard. The merchant types their card here on the real page.</div></div>'
+    + '<button class="btn blue" id="paid">Demo: pretend the payment went through</button>'
+    + '<button class="btn line" id="cancel">Cancel</button></div>';
+}
+function myJobsScreen() {
+  const mine = s.jobs.filter(j => j.mine);
+  return topBar(true) + `<div class="pad"><h2 class="h">My job listings</h2>
+    ${mine.map(j => {
+      const on = live(j);
+      let why = on ? `Showing until ${fmt(Math.min(j.closes, j.paidUntil)-1)}` :
+        !j.on ? 'Switched off by you' : s.day >= j.paidUntil ? 'Paid month ended' : 'Closing date passed';
+      return `<div class="box"><b>${esc(j.t)}</b>
+        <div class="status" style="margin-top:6px"><i class="dot" style="background:${on?'var(--green)':'#9AA5AE'}"></i>${on?'Showing':'Not showing'}</div>
+        <div class="hint">${why}. ${j.free ? 'Free with your Business plan.' : 'Paid EC$25.'} Month runs to ${fmt(j.paidUntil-1)}.</div>
+        ${on ? `<button class="btn red" data-off="${j.id}">Switch off (position filled)</button>` : ''}
+        ${!on && s.day >= j.paidUntil ? `<button class="btn line" data-renew="${j.id}">Renew for another month · EC$25</button>` : ''}
+      </div>`; }).join('')}
+  </div>`;
+}
+
+function render() {
+  document.getElementById('today').textContent = fmt(s.day);
+  const p = document.getElementById('phone');
+  p.innerHTML = { home:homeScreen, list:listScreen, job:jobScreen, create:createScreen, checkout:checkoutScreen, card:cardScreen, mine:myJobsScreen }[s.screen]();
+  const q = id => p.querySelector('#'+id);
+  if (q('back')) q('back').onclick = () => { s.screen = s.screen==='card' ? 'checkout' : s.screen==='checkout' ? 'create' : s.screen==='list' ? 'home' : 'list'; render(); };
+  if (q('menuBtn')) q('menuBtn').onclick = () => { s.menu = !s.menu; render(); };
+  if (q('menuBg')) q('menuBg').onclick = e => { if (e.target.id === 'menuBg') { s.menu = false; render(); } };
+  if (q('jobsItem')) q('jobsItem').onclick = () => { s.menu = false; s.screen = 'list'; render(); };
+  if (q('create')) q('create').onclick = () => { s.draft=null; s.screen='create'; render(); };
+  if (q('myjobs')) q('myjobs').onclick = () => { s.screen='mine'; render(); };
+  p.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { s.filter=b.dataset.f; render(); });
+  p.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { s.open=+b.dataset.open; s.screen='job'; render(); });
+  if (q('apply')) q('apply').onclick = () => {
+    const j = s.jobs.find(x => x.id===s.open);
+    q('mail').innerHTML = `<div class="mail"><div><b>To</b>${esc(j.email)}</div><div><b>Subject</b>Job application via Servly AG: ${esc(j.t)}</div>
+      <div>Hello,\n\n(Your message here. Attach your resume.)\n\n--\nSent from Servly AG\nservlyag.com/jobs/${j.id}</div></div>
+      <div class="hint" style="margin-top:6px">This is what your email app would open with, ready to send.</div>`;
+  };
+  if (q('report')) q('report').onclick = () => toast('Report sent to Servly. The owner can hide the job in Admin.');
+  p.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { save(); s.draft.type=b.dataset.type; render(); });
+  p.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { save(); s.draft.closeDays=+b.dataset.close; render(); });
+  function save(){ ['t','pay','place','desc','email'].forEach(k => { if (q(k)) s.draft[k] = q(k).value; }); }
+  if (q('next')) q('next').onclick = () => {
+    save();
+    if (!s.draft.t.trim()) return toast('Add a job title');
+    if (!/^\S+@\S+\.\S+$/.test(s.draft.email)) return toast('Add the email where people should send resumes');
+    if (isFree()) { publish(true); } else { s.screen='checkout'; render(); }
+  };
+  if (q('pay')) q('pay').onclick = () => { s.screen='card'; render(); };
+  if (q('paid')) q('paid').onclick = () => publish(false);
+  if (q('cancel')) q('cancel').onclick = () => { s.screen='checkout'; render(); };
+  p.querySelectorAll('[data-off]').forEach(b => b.onclick = () => { s.jobs.find(j=>j.id===+b.dataset.off).on=false; toast('Switched off. Customers no longer see it.'); render(); });
+  p.querySelectorAll('[data-renew]').forEach(b => b.onclick = () => { const j=s.jobs.find(x=>x.id===+b.dataset.renew); j.paidUntil=s.day+30; j.closes=Math.max(j.closes,s.day+30); j.on=true; j.free=false; toast('Paid EC$25. Showing for another month.'); render(); });
+}
+function publish(free) {
+  const d = s.draft;
+  s.jobs.unshift({ id:Date.now(), t:d.t, who:ME[s.who], type:d.type, pay:d.pay, place:d.place, desc:d.desc, email:d.email,
+    closes:s.day+Math.min(d.closeDays,30), paidUntil:s.day+30, on:true, mine:true, free });
+  if (free) s.freeUsed++;
+  toast(free ? 'Posted free with your Business plan. It\'s live.' : 'Paid EC$25. Your job is live.');
+  s.screen='mine'; render();
+}
+document.getElementById('d7').onclick = () => { s.day += 7; if (s.day % 30 < 7) s.freeUsed = 0; render(); };
+document.getElementById('reset').onclick = reset;
+document.getElementById('who').onchange = reset;
+reset();
+</script>
+</body>
+</html>
