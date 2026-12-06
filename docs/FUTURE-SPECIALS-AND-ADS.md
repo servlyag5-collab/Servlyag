@@ -68,7 +68,9 @@ with a self-serve button. That is what stops a big company paying EC$10 to adver
 **Rules:**
 - One special per listing at a time; per LISTING, not per business.
 - Must be a deal on a service that listing offers; own image only; Report button and Admin hide work on specials.
-- Specials row: normal card size, one per business, takes turns fairly (like search turns).
+- Specials row: normal card size, one per business, takes turns fairly (like search turns). Owner 2026-12-05: which
+  specials come FIRST in the row changes every half hour; when more than 10 specials run, every 15 minutes, so
+  everyone still gets time at the front. Like the adverts, it never moves while someone is looking.
 
 ## Advertising spots
 - For big companies (phone companies, banks, drinks brands, event promoters), with or without a listing.
@@ -105,6 +107,79 @@ with a self-serve button. That is what stops a big company paying EC$10 to adver
 - Trust rules to plan: payouts only after the event; a limit on new hosts at first; an ID check before a first payout;
   cancelled events refunded automatically from the held money. Same ACB questions (after launch), more important here
   because of many payouts.
+
+## Home with specials, events and adverts together (APPROVED by the owner 2026-12-05, demo `docs/design/tickets-demo.html`)
+When the owner says **"build tickets"**, build Servly Tickets + adverts straight away from this file and that demo
+(database change approved by that instruction; still ask about the open points: ticket fee amount and who pays it,
+advert price, and the ACB questions above). Order after launch: Specials (~15 Mar 2027), then Jobs, then Tickets.
+Recommended order on Home (phones), shown side by side with a "too busy" version in the demo:
+1. Hero + search, unchanged and always first (people open Servly to look for something): search box, Parish, Village,
+   Search services, "Clear search and show everything", the gold sun top-right with its glow (SunGlow), flag ribbon.
+   Nothing about the current hero changes. Then "Run a business?", made SLIMMER when adverts are built (owner
+   2026-12-05): one line, "Run a business?" with "List your services on Servly" beside it to the right, less height.
+   WHILE SEARCHING (2+ letters, or a Parish/Village chosen) the Sponsored advert and Home rows step aside and only results
+   show; events matching the words (fete, boat ride...) appear as a normal-size "Events" row above the results. Clearing
+   the search brings Home (and the advert) back.
+   OWNER'S RULES (2026-12-05): Servly is a listings app/website first (search always on top; the advert steps aside
+   while searching). The paid advert sits directly UNDER "Run a business?", above Popular picks, because advertisers
+   pay a lot and it must be seen; this is also the spot where an event advert sells tickets ("Get tickets").
+2. ONE advert card: still (no auto-rotating slideshow), marked "Sponsored", flyer + name + date/venue + "Get tickets"
+   (or a company's picture + "Learn more"). Sold as "near the top of Home, just under the search".
+   More than one advert in a week (owner 2026-12-05): people can SWIPE right to see the next one (dots under it show
+   how many; tapping a dot goes there), and which advert shows FIRST changes every half hour, like search turns, so
+   every advertiser gets equal time at the front. It never slides by itself while someone is looking (self-moving
+   slideshows are rarely tapped past the first picture; the half-hour turn is what makes the first place fair).
+3. Popular picks. 4. This week's specials (only when there are any; normal card size). 5. More local services.
+6. "Events near you · See all" low on the page: small hosts' events live here, in search and in the Events list, never on top.
+No extra ad strips. Nothing moves except the specials chip glow (3 times) already planned.
+NO EMPTY GAPS (owner 2026-12-05): a section that has nothing this week is simply not there. No adverts = no advert
+space and no dots (Run a business? goes straight to Popular picks); one advert = one card, no dots; no specials = no
+"This week's specials" heading or space. The page closes up to the normal spacing and fills in again when there is one.
+
+Why (sources kept here; the owner prefers plain reasons in chat):
+- People on a task skip things that look like adverts, especially at the top: "banner blindness" (Benway & Lane, 1998;
+  later studies found mixed results, so it is a tendency, not a rule).
+- Auto-rotating home carousels are hardly ever clicked, and nearly all clicks go to the first slide (Runyon, University of
+  Notre Dame homepage data, 2013; similar results elsewhere).
+- More visual clutter makes it slower to find things on a screen (Rosenholtz, Li & Nakano, 2007, Journal of Vision), and
+  ad clutter makes each advert less effective and more annoying (Ha & McCann, 2008, International Journal of Advertising).
+- More options at once make choosing harder (Iyengar & Lepper, 2000).
+- People rarely recognise ads that aren't clearly labelled; a clear label helps recognition (Wojdynski & Evans, 2016,
+  Journal of Advertising). So paid adverts say "Sponsored"; specials stay unlabelled (they are a merchant's own offer on
+  its own listing, the same size as any card).
+
+## Tickets flow shown in the demo (APPROVED 2026-12-05)
+- Event page: flyer, host, date/time, venue, lineup; ticket types with price, "Only N left" when 10 or fewer, "Sold out";
+  + / - per type (max 10 each); "Refunded automatically if the event is cancelled."
+- Checkout: tickets + Servly fee per ticket (amount NOT decided: the demo uses EC$2.50 as a placeholder) -> Pay by card
+  (bank's secure page) -> My tickets (also ☰ -> My tickets): one ticket at a time with a code that changes every few seconds.
+- At the gate: Scan tickets -> green "Let them in" / red "Do not let in" (already used at <time>, or an old code from a
+  screenshot); counts let in, tickets sold, sales so far; host paid after the event minus the fee.
+- Host an event (☰): 3 steps (the event; tickets and how many; publish + Share on WhatsApp). Found via search, the Events
+  list, the business page and the shared link; top of Home only as a paid advert arranged with Servly.
+- Host step 2: each ticket type has its own name (typed, or quick picks General / Early bird / VIP / Kids / Table for 6),
+  price and how many; "+ Add another ticket type" adds an empty one; Remove; can't continue with anything missing.
+- **My events** (☰ → My events, and "Go to My events" after publishing): a list of the host's events (sold of total);
+  each opens a page with "See it as customers do" (the real event page with a gold "Preview" bar, buy buttons off),
+  Scan tickets, Share link, sales per ticket type with bars and "Sold out", sales so far, the payout date, and the
+  **Home advert** section: the exact Sponsored card and its dates when one is booked (changes via Servly), or "Ask Servly
+  about a Home advert". "Cancel this event" asks first; buyers are refunded automatically.
+
+## How big adverts are sold and put up (APPROVED 2026-12-05, in the same demo)
+- Never a self-serve button. Advertisers reach the owner (owner reaches out with visitor numbers and Admin > Searches; or
+  they use the public **servlyag.com/advertise** page (footer + ☰), WhatsApp 773-7859; or a promoter taps "Ask Servly
+  about a Home advert" in My events).
+- Promoters set up their own event with Host an event (flyer, ticket types); companies need no account or listing,
+  they just send a picture and the link a tap should open.
+- **Admin > Adverts** (owner only): week-by-week list (up to 2 per week; each Home visit shows one), "+ Add an advert":
+  an event on Servly (pick it; tap opens its ticket page) or a company (name, uploaded picture, link), the week (full
+  weeks can't be picked), how they pay (invoice / bank transfer, or a one-time card payment link), price, a live preview
+  of the Sponsored card; status Invoice sent / Link sent / Paid with "Mark as paid". It shows only once Paid, goes up on
+  its Monday and comes down by itself after Sunday.
+- Advertise page: Home advert (from EC$ X a week: price NOT set, the demo uses 250) and Events and fêtes (tickets + optional
+  Home advert), "what you get to see" (views and taps after the week; no numbers until Servly is open), advert rules in
+  the Terms, Message us on WhatsApp.
+- Still open: the advert price per week. For tickets: who pays the ticket fee (buyer on top, or taken from the host's price), and the fee amount (after ACB).
 
 ## Still to decide / check later
 - App-store billing for specials (a digital extra sold to merchants): follow the plan-payment decision.

@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servly Tickets and adverts: demo (not real)</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root { --blue:#0072C6; --red:#CE1126; --black:#111111; --gold:#FCD116; --text:#14212B; --bg:#FAFAF7; --navy:#0B3A63; --muted:#5B6B78; --line:#E3E6E8; --green:#1E9E5A; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#E9ECEE; color:var(--text); font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1,h2,h3 { font-family:"Bricolage Grotesque", system-ui, sans-serif; margin:0; }
+  .demo-bar { background:var(--navy); color:#fff; padding:14px 20px; display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; }
+  .demo-bar h1 { font-size:20px; }
+  .demo-bar .note { color:#C9D6E2; font-size:13px; flex:1 1 240px; }
+  .views { display:flex; gap:6px; background:rgba(255,255,255,.1); padding:5px; border-radius:999px; }
+  .views button { border:0; background:transparent; color:#fff; border-radius:999px; padding:7px 14px; font:inherit; font-size:14px; cursor:pointer; }
+  .views button.on { background:var(--gold); color:var(--black); font-weight:700; }
+  .ribbon { height:3px; background:linear-gradient(90deg,var(--blue) 0 40%, #fff 40% 44%, var(--red) 44% 48%, var(--black) 48% 49.5%, var(--gold) 49.5% 50.5%, var(--black) 50.5% 52%, var(--red) 52% 56%, #fff 56% 60%, var(--blue) 60%); }
+  .stage { display:flex; flex-wrap:wrap; justify-content:center; gap:28px; padding:24px 16px 40px; }
+  .col { width:380px; max-width:100%; }
+  .col > h2 { font-size:17px; margin:0 0 4px 6px; }
+  .col > p { margin:0 0 10px 6px; color:var(--muted); font-size:13px; min-height:38px; }
+  .phone { background:var(--bg); border-radius:28px; border:8px solid #1C2630; height:740px; overflow:auto; position:relative; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid var(--line); background:#fff; position:sticky; top:0; z-index:3; }
+  .topbar .logo { font-family:"Bricolage Grotesque"; font-weight:800; color:var(--blue); }
+  .tb { color:var(--muted); background:none; border:0; font:inherit; font-size:13px; cursor:pointer; min-width:52px; text-align:left; }
+  .hero { background:var(--navy); color:#fff; padding:18px 16px 16px; }
+  .hero h3 { font-size:20px; line-height:1.15; }
+  .search { margin-top:12px; display:flex; gap:6px; }
+  .search div { flex:1; background:#fff; color:var(--muted); border-radius:10px; padding:9px 12px; font-size:13px; }
+  .search b { background:var(--gold); color:var(--black); border-radius:10px; padding:9px 12px; font-size:13px; }
+  .rowhead { display:flex; justify-content:space-between; align-items:baseline; font-family:"Bricolage Grotesque"; font-weight:700; font-size:17px; margin:18px 16px 8px; }
+  .rowhead a { font-family:system-ui; font-weight:600; font-size:13px; color:var(--blue); cursor:pointer; }
+  .rowcards { display:flex; gap:10px; overflow-x:auto; padding:0 16px 4px; }
+  .lc { flex:0 0 150px; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .lc .cv { aspect-ratio:1.6; display:grid; place-items:center; font-size:30px; }
+  .lc .b { padding:8px 9px 9px; font-size:12px; }
+  .lc .t { font-weight:700; font-size:13px; line-height:1.25; height:32px; overflow:hidden; }
+  .lc .p { display:flex; justify-content:space-between; align-items:center; margin-top:4px; }
+  .tag { background:var(--gold); color:var(--black); font-weight:700; font-size:10.5px; border-radius:6px; padding:2px 6px; }
+  /* event advert (simple version: one card, no rotation) */
+  .ev { margin:16px 16px 0; border-radius:16px; overflow:hidden; background:#1B1030; color:#fff; position:relative; cursor:pointer; border:0; padding:0; width:calc(100% - 32px); text-align:left; font:inherit; display:block; }
+  .ev .flyer { height:120px; background:linear-gradient(120deg,#FF5E7E,#FFB443 55%,#3EC6E0); display:grid; place-items:center; font-size:46px; }
+  .ev .info { padding:10px 12px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .ev .info b { display:block; font-size:16px; font-family:"Bricolage Grotesque"; }
+  .ev .info span { color:#D6CBE8; font-size:12.5px; }
+  .ev .info .get { color:var(--black); }
+  /* Two adverts in one week: swipe between them; which one is first changes every half hour. */
+  .adswipe { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; margin:16px 16px 0; gap:0; scrollbar-width:none; border-radius:16px; }
+  .adswipe::-webkit-scrollbar { display:none; }
+  .adswipe .ev { flex:0 0 100%; margin:0; width:100%; scroll-snap-align:start; }
+  .addots { display:flex; justify-content:center; gap:6px; margin-top:8px; }
+  .addots i { width:7px; height:7px; border-radius:50%; background:#C9D0D5; }
+  .addots i.on { background:var(--blue); }
+  .ev .get { background:var(--gold); color:var(--black); border-radius:10px; padding:8px 11px; font-weight:700; font-size:13px; white-space:nowrap; }
+  .sponsored { position:absolute; left:10px; top:10px; background:rgba(0,0,0,.55); color:#fff; font-size:11px; font-weight:600; border-radius:6px; padding:2px 7px; }
+  /* cluttered version */
+  .bigbanner { margin:0; height:150px; display:grid; place-items:center; color:#fff; font-family:"Bricolage Grotesque"; font-size:22px; font-weight:800; text-align:center; transition:background .4s; position:relative; }
+  .dots { position:absolute; bottom:8px; left:0; right:0; display:flex; justify-content:center; gap:5px; }
+  .dots i { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.5); }
+  .dots i.on { background:#fff; }
+  .strip { margin:12px 16px 0; background:#E8F7EE; border:1px solid #9ED8B5; border-radius:10px; padding:10px; font-size:13px; font-weight:600; display:flex; justify-content:space-between; }
+  .warn { position:absolute; right:10px; top:60px; z-index:4; background:var(--red); color:#fff; font-size:11px; font-weight:700; border-radius:6px; padding:3px 7px; }
+  .pad { padding:16px; }
+  /* The flag's gold sun rising in the top-right corner of the Home hero, with its faded glow (like SunGlow in the app). */
+  .sun { position:absolute; right:-26px; top:-26px; width:92px; height:92px; border-radius:50%; background:var(--gold); }
+  .sunglow { position:absolute; right:-56px; top:-56px; width:152px; height:152px; border-radius:50%; background:rgba(252,209,22,.18); animation:sunglow 2.6s ease-in-out 6 alternate; }
+  @keyframes sunglow { to { transform:scale(1.08); } }
+  @media (prefers-reduced-motion: reduce) { .sunglow { animation:none; } }
+  .hero > p, .hero > input, .hero > div:not(.sun):not(.sunglow), .hero > button { position:relative; }
+  .h { font-size:22px; }
+  .hint { color:var(--muted); font-size:13px; }
+  .btn { display:block; width:100%; border:0; border-radius:12px; padding:13px; font:inherit; font-weight:700; cursor:pointer; margin-top:16px; }
+  .btn.blue { background:var(--blue); color:#fff; }
+  .btn.gold { background:var(--gold); color:var(--black); }
+  .btn.line { background:#fff; color:var(--blue); border:1.5px solid var(--blue); }
+  .box { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:14px; }
+  .line { display:flex; justify-content:space-between; padding:6px 0; gap:10px; }
+  .line.total { border-top:1px solid var(--line); margin-top:6px; padding-top:10px; font-weight:700; }
+  .tt { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); }
+  .tt:last-child { border-bottom:0; }
+  .step { display:flex; align-items:center; gap:10px; }
+  .step button { width:32px; height:32px; border-radius:50%; border:1.5px solid var(--blue); background:#fff; color:var(--blue); font-size:18px; cursor:pointer; }
+  .step button:disabled { opacity:.3; cursor:not-allowed; }
+  .left { font-size:12px; color:var(--red); font-weight:600; }
+  .ph { border:1px solid #C9D0D5; border-radius:10px; padding:10px 12px; color:#9AA5AE; background:#F3F5F6; margin-top:8px; }
+  .qrwrap { background:#fff; border-radius:16px; padding:16px; margin-top:14px; text-align:center; border:1px solid var(--line); }
+  canvas { width:200px; height:200px; image-rendering:pixelated; }
+  .bar { height:4px; background:#E3E6E8; border-radius:99px; overflow:hidden; margin:10px auto 0; width:200px; }
+  .bar i { display:block; height:100%; background:var(--blue); }
+  .scanbox { height:220px; border-radius:16px; background:#111; position:relative; margin-top:14px; display:grid; place-items:center; color:#fff; overflow:hidden; }
+  .scanbox::after { content:""; position:absolute; left:15%; right:15%; height:2px; background:var(--gold); animation:scan 2s linear infinite; }
+  @keyframes scan { from { top:15%; } to { top:85%; } }
+  @media (prefers-reduced-motion: reduce) { .scanbox::after { animation:none; top:50%; } }
+  .result { border-radius:14px; padding:16px; margin-top:12px; font-weight:700; font-size:17px; text-align:center; }
+  .ok { background:#E7F6EE; color:#145C38; } .no { background:#FDECEE; color:#9B0E1F; }
+  .stat { display:flex; gap:10px; margin-top:12px; }
+  .stat div { flex:1; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px; }
+  .stat b { display:block; font-size:20px; font-family:"Bricolage Grotesque"; }
+  label.f { display:block; font-weight:600; margin:14px 0 6px; }
+  input[type=text] { width:100%; border:1px solid #C9D0D5; border-radius:10px; padding:10px 12px; font:inherit; background:#fff; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:1px solid #C9D0D5; background:#fff; border-radius:999px; padding:7px 13px; cursor:pointer; font:inherit; font-size:14px; }
+  .chip.on { background:var(--blue); color:#fff; border-color:var(--blue); }
+  .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--text); color:#fff; padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; max-width:90vw; }
+  .toast.show { opacity:1; }
+  .why { width:380px; max-width:100%; background:#fff; border-radius:16px; padding:16px 18px; align-self:flex-start; }
+  .why h2 { font-size:18px; margin-bottom:8px; }
+  .why li { margin:6px 0; }
+  button:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <h1>Tickets and adverts: how it would work</h1>
+  <div class="note">A demo only. Nothing here is in the app, nothing is paid, and no real tickets exist.</div>
+  <div class="views">
+    <button id="vHome" class="on">Home: busy vs simple</button>
+    <button id="vBuy">Buying a ticket</button>
+    <button id="vGate">At the gate</button>
+    <button id="vHost">Host an event</button>
+    <button id="vMine">My events</button>
+    <button id="vAdmin">Your Admin: adverts</button>
+    <button id="vAdv">Advertise page</button>
+  </div>
+</div>
+<div class="ribbon"></div>
+<div class="stage" id="stage"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),2600); }
+const EVENT = { name:'Sunset Boat Fete', host:'Wadadli Vibes', date:'Sat 13 Feb', time:'4 PM to 9 PM', venue:'Heritage Quay, St. John’s',
+  lineup:'DJ Spice, Steel Pan Crew', types:[ { n:'Early bird', p:80, left:0, total:50 }, { n:'General', p:100, left:23, total:150 }, { n:'VIP (open bar)', p:200, left:4, total:30 } ] };
+const FEE = 2.5;
+let halfHour = 0; // which half hour of the day it is (demo); the advert shown first takes turns
+const adOrder = () => halfHour % 2 === 0 ? ['ev', 'co'] : ['co', 'ev'];
+let adCount = 2, hasSpecials = true; // demo switches: how many adverts and whether any specials run this week
+let view = 'home', buy, gate, host, qrTimer = null, bannerTimer = null;
+
+function card(t, b, p, e, bg, special) {
+  return `<div class="lc"><div class="cv" style="background:${bg}">${e}</div><div class="b"><div class="t">${t}</div><div style="color:var(--muted)">${b}</div>
+    <div class="p"><span>${p}</span>${special ? '<span class="tag">Special</span>' : ''}</div></div></div>`;
+}
+const POP = card('Wedding photography','Island Lens','From EC$900','📷','#DCEBF7') + card('Party catering','Auntie Bev’s Kitchen','Ask for price','🍲','#FFF0D9') + card('Bridal hair','Crown Studio','From EC$250','💇🏾‍♀️','#EDE3F7');
+// Specials take turns at the front of their row: every half hour (every 15 minutes when more than 10 are running).
+const SPECS = [['Christmas nails special','Nails by Keisha','EC$80','💅','#F7D5E2'], ['Carnival braids special','Braids by Tasha','EC$120','💇🏾','#EDE3F7'], ['Lunch for two special','Coco Kitchen','EC$65','🍛','#FFF0D9']];
+const specRow = () => { const k = halfHour % SPECS.length; return SPECS.slice(k).concat(SPECS.slice(0, k)).map(s => card(s[0], s[1], s[2], s[3], s[4], true)).join(''); };
+const SPEC = card('Christmas nails special','Nails by Keisha','EC$80','💅','#F7D5E2',true) + card('Carnival braids special','Braids by Tasha','EC$120','💇🏾','#EDE3F7',true);
+const MORE = card('Home cleaning','Sparkle Clean','EC$150','🧽','#E3F1EA') + card('AC repair','Cool Breeze','From EC$120','❄️','#DFF1FA') + card('Maths tutor','Mr. James','EC$60','📐','#FFF3C4');
+const topHome = `<div class="topbar"><span class="tb"></span><span class="logo">Servly</span><span>☰</span></div>`;
+const heroHtml = `<div class="hero"><h3>Whatever you need, someone's ready.</h3><div class="search"><div>What do you need?</div><b>Search services</b></div></div>`;
+
+function homeView() {
+  const busy = `${topHome}
+    <div class="bigbanner" id="bb" style="background:#7B2FF7">Big phone sale this week!<div class="dots"><i class="on"></i><i></i><i></i></div></div>
+    ${heroHtml}
+    <div class="strip"><span>🎟️ Boat Fete tickets selling fast!</span><span>›</span></div>
+    <div class="rowhead">Events this weekend</div><div class="rowcards">${card('Sunset Boat Fete','Wadadli Vibes','From EC$100','🛥️','#FFD9C7')}${card('Gospel concert','St. John’s Choir','EC$40','🎶','#E3E6FA')}${card('Beach brunch','Coco Bay','EC$75','🥂','#FFF0D9')}</div>
+    <div class="rowhead">This week's specials</div><div class="rowcards">${SPEC}</div>
+    <div class="strip" style="background:#FFF3C4;border-color:#F0D66A"><span>🏦 Get a loan in 24 hours</span><span>›</span></div>
+    <div class="rowhead">Popular picks</div><div class="rowcards">${POP}</div>
+    <div class="rowhead">More local services</div><div class="rowcards">${MORE}</div><div style="height:20px"></div>`;
+  const sel = (id, label, opts) => `<select id="${id}" style="flex:1;min-width:0;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:10px;font:inherit;font-size:14px">
+      <option value="" style="color:#14212B">${label}</option>${opts.map(o => `<option style="color:#14212B">${o}</option>`).join('')}</select>`;
+  const simple = `${topHome}
+    <div class="hero" style="padding:20px 16px 16px;position:relative;overflow:hidden">
+      <div class="sunglow" aria-hidden="true"></div><div class="sun" aria-hidden="true"></div>
+      <h3 style="font-size:24px;position:relative;max-width:80%">Whatever you need, someone's ready.</h3>
+      <p style="color:#CFE3F5;font-size:14px;margin:8px 0 0">Find trusted local services across Antigua and Barbuda, and message or call them directly.</p>
+      <input id="hq" type="text" placeholder="🔍  What do you need? e.g. photographer" style="width:100%;margin-top:12px;border:0;border-radius:14px;padding:13px 14px;font:inherit;font-size:15px">
+      <div style="display:flex;gap:8px;margin-top:10px">${sel('hp','Parish',['St. George','St. John','St. Mary','St. Paul','St. Peter','St. Philip','Barbuda'])}${sel('hv','Village',['All Saints','Jennings','Liberta','Old Road','Parham'])}</div>
+      <button id="hs" style="width:100%;margin-top:10px;background:var(--gold);color:var(--black);border:0;border-radius:14px;padding:13px;font-family:Bricolage Grotesque;font-weight:700;font-size:16px;cursor:pointer">Search services</button>
+      <div style="text-align:center;margin-top:10px"><a id="hclear" style="display:none;color:#CFE3F5;font-weight:700;text-decoration:underline;cursor:pointer;font-size:14px">Clear search and show everything</a></div>
+    </div>
+    <div class="ribbon" style="height:5px"></div>
+    <div id="below"></div>`;
+  document.getElementById('stage').innerHTML = `
+    <div class="col"><h2>Too busy</h2><p>Everything at once: a moving banner, two ad strips, an events row, specials and listings. Search is pushed down.</p><div class="phone">${busy}</div></div>
+    <div class="col"><h2>Recommended: simple</h2><p>Search, a slim Run a business? line, the Sponsored adverts (swipe; the first one changes every half hour), then the listings.</p><div class="phone">${simple}</div>
+      <div class="box" style="margin-top:10px"><b>Try it (demo controls, not in the app)</b>
+        <div class="hint" style="margin-top:8px">Adverts this week</div>
+        <div class="chips" style="margin-top:4px">${[0,1,2].map(n => `<button class="chip ${adCount===n?'on':''}" data-ads="${n}">${n===0?'None':n}</button>`).join('')}</div>
+        <div class="hint" style="margin-top:8px">Specials this week</div>
+        <div class="chips" style="margin-top:4px"><button class="chip ${hasSpecials?'on':''}" data-spec="1">Some</button><button class="chip ${hasSpecials?'':'on'}" data-spec="0">None</button></div>
+        <div class="hint" style="margin-top:8px">Time</div>
+        <div class="chips" style="margin-top:4px"><button class="chip" id="nextHalf">Half an hour later</button></div></div></div>
+    <div class="why"><h2>Why the simple one works better</h2><ul>
+      <li><b>Servly is a listings app first.</b> Search stays on top, the advert is one card, and it steps aside the moment someone searches, so it never gets between people and the service they want.</li>
+      <li><b>One advert, standing still.</b> Moving slideshows are almost never tapped past the first picture. One still card gets the attention.</li>
+      <li><b>Fewer things, faster choices.</b> Every extra block makes the page slower to read and makes each advert worth less to the people paying for it.</li>
+      <li><b>Label the paid advert.</b> People rarely notice an ad that isn't marked. A small "Sponsored" keeps their trust, and it's the honest thing to do.</li>
+      <li><b>Specials look like listings.</b> Same card size, so they feel like useful offers, not ads.</li>
+      <li><b>Small events go lower down</b> under "Events near you" and in search, so Home doesn't fill up every weekend.</li>
+    </ul>
+    <p class="hint">Tap the event card on the simple phone to see the ticket page.</p></div>`;
+  const colors = ['#7B2FF7','#E4572E','#008F7A']; const words = ['Big phone sale this week!','Boat Fete Saturday!','New bank account offer!']; let i = 0;
+  bannerTimer = setInterval(() => { i = (i+1)%3; const bb = document.getElementById('bb'); if (!bb) return;
+    bb.style.background = colors[i]; bb.firstChild.textContent = words[i]; bb.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===i)); }, 2500);
+  const ALL = [
+    ['Wedding photography','Island Lens','From EC$900','📷','#DCEBF7','St. John'], ['Party catering','Auntie Bev’s Kitchen','Ask for price','🍲','#FFF0D9','St. George'],
+    ['Bridal hair','Crown Studio','From EC$250','💇🏾‍♀️','#EDE3F7','St. John'], ['Christmas nails special','Nails by Keisha','EC$80','💅','#F7D5E2','St. George',true],
+    ['Carnival braids special','Braids by Tasha','EC$120','💇🏾','#EDE3F7','St. Mary',true], ['Home cleaning','Sparkle Clean','EC$150','🧽','#E3F1EA','St. Mary'],
+    ['AC repair','Cool Breeze','From EC$120','❄️','#DFF1FA','St. Paul'], ['Maths tutor','Mr. James','EC$60','📐','#FFF3C4','St. John'] ];
+  const below = () => {
+    const q = document.getElementById('hq').value.trim().toLowerCase(), p = document.getElementById('hp').value, v = document.getElementById('hv').value;
+    const filtered = q.length >= 2 || !!p || !!v;
+    document.getElementById('hclear').style.display = filtered ? '' : 'none';
+    const el = document.getElementById('below');
+    if (!filtered) {
+      el.innerHTML = `<div style="margin:12px 16px 0;background:#EAF3FB;border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:10px">
+          <span style="width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:14px;flex:none">🏪</span>
+          <b style="font-family:Bricolage Grotesque;font-size:15px;white-space:nowrap">Run a business?</b>
+          <span class="hint" style="font-size:13px;line-height:1.25">List your services on Servly</span></div>
+        ${adCount === 0 ? '' : `<div class="adswipe" id="adSwipe">${adOrder().slice(0, adCount).map(a => a === 'ev'
+          ? `<button class="ev" id="evCard"><span class="sponsored">Sponsored</span><div class="flyer">🛥️🎶</div>
+              <div class="info"><div><b>${EVENT.name}</b><span>${EVENT.date} · ${EVENT.venue}</span></div><span class="get">Get tickets</span></div></button>`
+          : `<button class="ev" id="coCard"><span class="sponsored">Sponsored</span><div class="flyer" style="background:linear-gradient(120deg,#0B3A63,#0072C6);color:#fff;font-size:21px;font-family:Bricolage Grotesque;font-weight:800;padding:0 16px;text-align:center">Open an account in 10 minutes</div>
+              <div class="info"><div><b>Island Bank</b><span>islandbank.example</span></div><span class="get">Learn more</span></div></button>`).join('')}</div>
+        ${adCount > 1 ? '<div class="addots" id="adDots"><i class="on" data-go="0" style="cursor:pointer"></i><i data-go="1" style="cursor:pointer"></i></div>' : ''}`}
+        <div class="rowhead">Popular picks</div><div class="rowcards">${POP}</div>
+        ${hasSpecials ? `<div class="rowhead">This week's specials</div><div class="rowcards">${specRow()}</div>` : ''}
+        <div class="rowhead">More local services</div><div class="rowcards">${MORE}</div>
+        <div class="rowhead" style="margin-top:22px">Events near you <a id="allEv">See all</a></div>
+        <div class="hint" style="margin:0 16px 20px">Small parties, brunches and concerts are listed here and in search, not on top of Home.</div>`;
+      if (document.getElementById('evCard')) document.getElementById('evCard').onclick = () => setView('buy');
+      if (document.getElementById('coCard')) document.getElementById('coCard').onclick = () => toast('Opens Island Bank’s website.');
+      const sw = document.getElementById('adSwipe');
+      if (sw) {
+        sw.addEventListener('scroll', () => { const k = Math.round(sw.scrollLeft / sw.clientWidth); document.querySelectorAll('#adDots i').forEach((d, j) => d.classList.toggle('on', j === k)); });
+        document.querySelectorAll('#adDots [data-go]').forEach(d => d.onclick = () => sw.scrollTo({ left: +d.dataset.go * sw.clientWidth, behavior: 'smooth' }));
+      }
+      document.getElementById('allEv').onclick = () => toast('Opens the Events list: every upcoming event, soonest first.');
+      return;
+    }
+    const hits = ALL.filter(a => (!q || (a[0] + ' ' + a[1]).toLowerCase().includes(q)) && (!p || a[5] === p) && !v);
+    const evHit = q && /fet|boat|event|party|ticket|music/.test(q);
+    el.innerHTML = (evHit ? `<div class="rowhead">Events</div><div class="rowcards"><div class="lc" id="evSmall" style="cursor:pointer"><div class="cv" style="background:#FFD9C7">🛥️</div><div class="b"><div class="t">${EVENT.name}</div><div style="color:var(--muted)">${EVENT.date}</div><div class="p"><span>From EC$100</span></div></div></div></div>` : '') +
+      (hits.length ? `<div class="rowhead">Results</div><div class="rowcards">${hits.map(a => card(a[0],a[1],a[2],a[3],a[4],a[6])).join('')}</div>`
+        : (evHit ? '' : `<div class="box" style="margin:16px;border:1.5px solid var(--red)"><b>No services found</b><div class="hint">Try other words or another parish.</div></div>`)) +
+      `<p class="hint" style="margin:16px">While someone is searching, the Sponsored advert steps aside so their results come first. Clear the search to see Home again.</p>`;
+    if (document.getElementById('evSmall')) document.getElementById('evSmall').onclick = () => setView('buy');
+  };
+  const ctl = () => { const y = document.querySelectorAll('.phone')[1].scrollTop; clearInterval(bannerTimer); homeView(); document.querySelectorAll('.phone')[1].scrollTop = y; };
+  document.querySelectorAll('[data-ads]').forEach(b => b.onclick = () => { adCount = +b.dataset.ads; ctl(); });
+  document.querySelectorAll('[data-spec]').forEach(b => b.onclick = () => { hasSpecials = b.dataset.spec === '1'; ctl(); });
+  document.getElementById('nextHalf').onclick = () => { halfHour++; ctl(); toast(`Half an hour later: ${adCount > 1 ? (adOrder()[0] === 'ev' ? 'the Boat Fete' : 'Island Bank') + ' is the first advert, ' : ''}${hasSpecials ? SPECS[halfHour % SPECS.length][1] + '’s special is first in its row.' : ''}`); };
+  ['hq','hp','hv'].forEach(id => document.getElementById(id).addEventListener(id === 'hq' ? 'input' : 'change', below));
+  document.getElementById('hs').onclick = below;
+  document.getElementById('hclear').onclick = () => { document.getElementById('hq').value = ''; document.getElementById('hp').value = ''; document.getElementById('hv').value = ''; below(); };
+  below();
+}
+
+/* ---------- buying ---------- */
+function buyView() {
+  const s = buy; let body;
+  const topB = back => `<div class="topbar"><button class="tb" id="back">${back?'← Back':''}</button><span class="logo">Servly</span><span>☰</span></div>`;
+  if (s.screen === 'event') {
+    body = topB(false) + `<div style="height:190px;background:linear-gradient(120deg,#FF5E7E,#FFB443 55%,#3EC6E0);display:grid;place-items:center;font-size:70px">🛥️🎶</div>
+      <div class="pad"><h2 class="h">${EVENT.name}</h2><div style="color:var(--blue);font-weight:600">${EVENT.host}</div>
+      <div class="box" style="margin-top:10px"><div class="line"><span>📅 ${EVENT.date}</span><span>${EVENT.time}</span></div><div class="line"><span>📍 ${EVENT.venue}</span></div><div class="line"><span>🎧 ${EVENT.lineup}</span></div></div>
+      <h3 style="margin-top:18px;font-size:17px">Tickets</h3>
+      <div class="box" style="margin-top:8px;padding:2px 14px">${EVENT.types.map((t,i) => `<div class="tt"><div><b>${t.n}</b><div>EC$${t.p}</div>
+        ${t.left===0 ? '<div class="hint">Sold out</div>' : t.left<=10 ? `<div class="left">Only ${t.left} left</div>` : ''}</div>
+        <div class="step"><button data-m="${i}" ${!s.qty[i]?'disabled':''} aria-label="One less">−</button><b>${s.qty[i]}</b><button data-p="${i}" ${t.left===0||s.qty[i]>=Math.min(t.left,10)?'disabled':''} aria-label="One more">+</button></div></div>`).join('')}</div>
+      <button class="btn gold" id="toCheckout" ${count()?'':'disabled style="opacity:.5"'}>${count()?`Continue · ${count()} ticket${count()>1?'s':''}`:'Choose your tickets'}</button>
+      <p class="hint">Refunded automatically if the event is cancelled.</p></div>`;
+  } else if (s.screen === 'checkout') {
+    const sub = subtotal(), fee = FEE*count();
+    body = topB(true) + `<div class="pad"><h2 class="h">Checkout</h2><div class="hint">${EVENT.name} · ${EVENT.date}</div>
+      <div class="box">${EVENT.types.map((t,i)=>s.qty[i]?`<div class="line"><span>${s.qty[i]} × ${t.n}</span><span>EC$${(t.p*s.qty[i]).toFixed(2)}</span></div>`:'').join('')}
+      <div class="line"><span>Servly fee (${count()} × EC$${FEE.toFixed(2)})<br><span class="hint">Demo number, not decided</span></span><span>EC$${fee.toFixed(2)}</span></div>
+      <div class="line total"><span>Total</span><span>EC$${(sub+fee).toFixed(2)}</span></div></div>
+      <button class="btn blue" id="toCard">Pay EC$${(sub+fee).toFixed(2)}</button></div>`;
+  } else if (s.screen === 'card') {
+    body = topB(true) + `<div class="pad"><h2 class="h">Pay by card</h2><div class="hint">In the real app this is the bank&#39;s secure payment page. The amount is set by Servly.</div>
+      <div class="box"><div class="line total" style="border:0;margin:0;padding:0"><span>Servly AG · Tickets</span><span>EC$${(subtotal()+FEE*count()).toFixed(2)}</span></div>
+      <div class="ph">Card number</div><div class="ph">Expiry date (MM/YY)</div><div class="ph">Security code (CVV)</div><div class="ph">Name on card</div></div>
+      <button class="btn blue" id="paid">Demo: pretend the payment went through</button></div>`;
+  } else {
+    const all = []; EVENT.types.forEach((t,i)=>{ for (let k=0;k<s.qty[i];k++) all.push(t.n); });
+    s.which = Math.min(s.which, all.length-1);
+    body = `<div class="topbar"><span class="tb"></span><span class="logo">Servly</span><span>☰</span></div><div class="pad">
+      <h2 class="h">My tickets</h2><div class="hint">${EVENT.name} · ${EVENT.date} · ${EVENT.time}</div>
+      <div class="qrwrap"><b>${all[s.which]}</b> <span class="hint">· ticket ${s.which+1} of ${all.length}</span><br>
+        <canvas id="qr" width="25" height="25" style="margin-top:10px"></canvas>
+        <div class="bar"><i id="qrbar" style="width:100%"></i></div>
+        <div class="hint" style="margin-top:8px">The code changes every few seconds, so a screenshot or a forwarded picture won't get in. Show this screen at the gate.</div>
+        ${all.length>1?`<div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="chip" id="prevT">‹ Ticket</button><button class="chip" id="nextT">Ticket ›</button></div>`:''}</div>
+      <div class="box"><div class="line"><span>📍 ${EVENT.venue}</span></div><div class="hint">Your tickets are also in ☰ → My tickets.</div></div>
+      <button class="btn line" id="again">Start over</button></div>`;
+  }
+  document.getElementById('stage').innerHTML = `<div class="col"><h2>A customer buying tickets</h2><p>From the event card on Home, from search, or from a link the host shared on WhatsApp.</p><div class="phone" id="ph">${body}</div></div>`;
+  const q = id => document.getElementById(id);
+  if (q('back')) q('back').onclick = () => { s.screen = s.screen==='card' ? 'checkout' : 'event'; buyView(); };
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { s.qty[+b.dataset.p]++; buyView(); });
+  document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { s.qty[+b.dataset.m]--; buyView(); });
+  if (q('toCheckout')) q('toCheckout').onclick = () => { if (count()) { s.screen='checkout'; buyView(); } };
+  if (q('toCard')) q('toCard').onclick = () => { s.screen='card'; buyView(); };
+  if (q('paid')) q('paid').onclick = () => { s.screen='tickets'; s.which=0; toast('Paid. Your tickets are ready.'); buyView(); };
+  if (q('prevT')) q('prevT').onclick = () => { s.which = (s.which+count()-1)%count(); buyView(); };
+  if (q('nextT')) q('nextT').onclick = () => { s.which = (s.which+1)%count(); buyView(); };
+  if (q('again')) q('again').onclick = () => { resetBuy(); buyView(); };
+  if (q('qr')) startQr(q('qr'), q('qrbar'));
+}
+const count = () => buy.qty.reduce((a,b)=>a+b,0);
+const subtotal = () => buy.qty.reduce((a,n,i)=>a+n*EVENT.types[i].p,0);
+function resetBuy(){ buy = { screen:'event', qty:[0,0,0], which:0 }; }
+
+function drawQr(c, seed) {
+  const g = c.getContext('2d'); let x = seed;
+  const rnd = () => (x = (x*1103515245+12345) & 0x7fffffff) / 0x7fffffff;
+  g.fillStyle = '#fff'; g.fillRect(0,0,25,25); g.fillStyle = '#14212B';
+  for (let i=0;i<25;i++) for (let j=0;j<25;j++) if (rnd() > .52) g.fillRect(i,j,1,1);
+  const eye = (a,b) => { g.fillStyle='#14212B'; g.fillRect(a,b,7,7); g.fillStyle='#fff'; g.fillRect(a+1,b+1,5,5); g.fillStyle='#14212B'; g.fillRect(a+2,b+2,3,3); };
+  g.fillStyle='#fff'; g.fillRect(0,0,8,8); g.fillRect(17,0,8,8); g.fillRect(0,17,8,8); eye(0,0); eye(18,0); eye(0,18);
+  g.fillStyle = '#0072C6'; g.fillRect(11,11,3,3);
+}
+function startQr(c, bar) {
+  clearInterval(qrTimer); let seed = Date.now() % 100000, t = 0; drawQr(c, seed);
+  qrTimer = setInterval(() => { t++; if (t >= 50) { t = 0; seed += 7919; drawQr(c, seed); } bar.style.width = (100 - t*2) + '%'; }, 100);
+}
+
+/* ---------- at the gate ---------- */
+function gateView() {
+  const s = gate;
+  const res = s.last ? `<div class="result ${s.last.ok?'ok':'no'}">${s.last.ok?'✓ Let them in':'✗ Do not let in'}<div style="font-weight:500;font-size:14px;margin-top:4px">${esc(s.last.msg)}</div></div>` : '';
+  document.getElementById('stage').innerHTML = `<div class="col"><h2>The promoter's staff at the gate</h2><p>Scan mode on the host's phone or a helper's. Each ticket works once.</p><div class="phone">
+    <div class="topbar"><span class="tb"></span><span class="logo">Servly</span><span>☰</span></div><div class="pad">
+    <h2 class="h">Scan tickets</h2><div class="hint">${EVENT.name} · ${EVENT.date}</div>
+    <div class="scanbox">Point the camera at the ticket</div>
+    <div class="hint" style="margin-top:8px">Demo: tap what the camera sees.</div>
+    <div class="chips" style="margin-top:8px"><button class="chip" id="sNew">A new ticket</button><button class="chip" id="sUsed">The same ticket again</button><button class="chip" id="sShot">A screenshot</button></div>
+    ${res}
+    <div class="stat"><div><b>${s.in}</b><span class="hint">Let in</span></div><div><b>${s.sold}</b><span class="hint">Tickets sold</span></div><div><b>EC$${s.money.toLocaleString()}</b><span class="hint">Sales so far</span></div></div>
+    <div class="hint" style="margin-top:10px">The host is paid after the event, minus Servly's fee per ticket.</div></div></div></div>`;
+  const q = id => document.getElementById(id);
+  q('sNew').onclick = () => { s.n++; s.in++; s.lastId = s.n; s.last = { ok:true, msg:`General ticket #${1000+s.n}. Welcome!` }; gateView(); };
+  q('sUsed').onclick = () => { s.last = s.lastId ? { ok:false, msg:`Ticket #${1000+s.lastId} was already used at ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}.` } : { ok:false, msg:'Scan a new ticket first.' }; gateView(); };
+  q('sShot').onclick = () => { s.last = { ok:false, msg:'This code is old. Ask them to open the ticket in the Servly app.' }; gateView(); };
+}
+
+/* ---------- host an event ---------- */
+function hostView() {
+  const s = host; let body;
+  if (s.step === 1) body = `<h2 class="h">Host an event</h2><div class="hint">Step 1 of 3 · The event</div>
+      <label class="f">Flyer</label><div class="ph" style="height:90px;display:grid;place-items:center">📷 Add your flyer</div>
+      <label class="f">Name</label><input type="text" id="nm" value="${esc(s.name)}">
+      <label class="f">Date and time</label><input type="text" value="Sat 20 Feb, 2 PM to 6 PM">
+      <label class="f">Venue</label><input type="text" value="Fort James Beach">
+      <button class="btn blue" id="next">Next: tickets</button>`;
+  else if (s.step === 2) body = `<h2 class="h">Tickets</h2><div class="hint">Step 2 of 3 · Prices and how many</div>
+      ${s.types.map((t,i)=>`<div class="box">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b>Ticket type ${i+1}</b>${s.types.length>1?`<button class="chip" data-rm="${i}" style="padding:4px 10px;font-size:13px">Remove</button>`:''}</div>
+        <label class="f">Ticket name</label><input type="text" data-k="n" data-i="${i}" value="${esc(t.n)}" placeholder="e.g. General">
+        <div class="chips" style="margin-top:8px">${['General','Early bird','VIP','Kids','Table for 6'].map(n=>`<button class="chip ${t.n===n?'on':''}" data-name="${n}" data-i="${i}" style="padding:4px 10px;font-size:13px">${n}</button>`).join('')}</div>
+        <div style="display:flex;gap:10px">
+          <div style="flex:1"><label class="f">Price (EC$)</label><input type="text" inputmode="decimal" data-k="p" data-i="${i}" value="${t.p}" placeholder="0"></div>
+          <div style="flex:1"><label class="f">How many</label><input type="text" inputmode="numeric" data-k="q" data-i="${i}" value="${t.q}" placeholder="100"></div>
+        </div></div>`).join('')}
+      <button class="chip" id="addT" style="margin-top:10px">+ Add another ticket type</button>
+      <div class="hint" style="margin-top:6px">Pick a name or type your own. Customers see each type with its price and how many are left.</div>
+      <div class="box hint">Servly keeps a small fee per ticket. You're paid after the event. New hosts: an ID check before the first payout.</div>
+      <button class="btn blue" id="next">Next: publish</button>`;
+  else body = `<h2 class="h">Your event is live</h2><div class="hint">Step 3 of 3 · Share it</div>
+      <div class="box"><b>${esc(s.name)}</b><div class="hint">servlyag.com/e/brunch-fort-james</div>${s.types.map(t=>`<div class="line"><span>${esc(t.n)} · ${esc(t.q)} tickets</span><span>EC$${esc(t.p)}</span></div>`).join('')}
+      <button class="btn gold" id="share">Share on WhatsApp</button></div>
+      <div class="box"><b>Where people will find it</b><div class="hint">Search ("brunch", "fete"), the Events list, your business page, and the link you share. Want it on top of Home? That's a paid advert, arranged with Servly.</div></div>
+      <div class="box"><b>On the day</b><div class="hint">Open the event and tap Scan tickets, on your phone or a helper's.</div></div>
+      <button class="btn blue" id="toMine">Go to My events</button>
+      <div class="hint" style="margin-top:6px;text-align:center">Any time later: ☰ → My events</div>
+      <button class="btn line" id="again">Start over</button>`;
+  document.getElementById('stage').innerHTML = `<div class="col"><h2>Anyone hosting an event</h2><p>☰ → Host an event. Small parties too. No advert needed.</p><div class="phone">
+    <div class="topbar"><button class="tb" id="back">${s.step>1?'← Back':''}</button><span class="logo">Servly</span><span>☰</span></div><div class="pad">${body}</div></div></div>`;
+  const q = id => document.getElementById(id);
+  if (q('nm')) q('nm').oninput = e => s.name = e.target.value;
+  if (q('next')) q('next').onclick = () => {
+    if (s.step === 2) {
+      const bad = s.types.findIndex(t => !String(t.n).trim() || !(+t.p > 0) || !(+t.q > 0) || !Number.isInteger(+t.q));
+      if (bad >= 0) return toast(`Ticket type ${bad+1}: add a name, a price and how many`);
+    }
+    s.step++; hostView(); };
+  document.querySelectorAll('[data-k]').forEach(el => el.oninput = () => { s.types[+el.dataset.i][el.dataset.k] = el.value; });
+  document.querySelectorAll('[data-name]').forEach(b => b.onclick = () => { s.types[+b.dataset.i].n = b.dataset.name; hostView(); });
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { s.types.splice(+b.dataset.rm, 1); hostView(); });
+  if (q('back') && s.step>1) q('back').onclick = () => { s.step--; hostView(); };
+  if (q('addT')) q('addT').onclick = () => { s.types.push({ n:'', p:'', q:'' }); hostView(); const ins = document.querySelectorAll('[data-k="n"]'); ins[ins.length-1].focus(); };
+  if (q('share')) q('share').onclick = () => toast('Opens WhatsApp with the event link ready to send.');
+  if (q('toMine')) q('toMine').onclick = () => { mine = { screen:'list', ev:0 }; setView('mine'); };
+  if (q('again')) q('again').onclick = () => { host = { step:1, name:'Sunday Beach Brunch', types:[{ n:'General', p:75, q:100 }] }; hostView(); };
+}
+
+
+
+/* ---------- owner's Admin: adverts ---------- */
+const WEEKS = ['Mon 1 Feb', 'Mon 8 Feb', 'Mon 15 Feb', 'Mon 22 Feb'];
+let ads = { screen:'list', list:[
+  { who:'Wadadli Vibes', what:'event', title:EVENT.name, week:1, pay:'Paid', link:'' },
+  { who:'Island Bank', what:'company', title:'Open an account in 10 minutes', week:2, pay:'Invoice sent', link:'islandbank.example' },
+], draft:null };
+const PRICE = 250;
+function adCard(a) {
+  const ev = a.what === 'event';
+  return '<div class="ev" style="margin:0;width:100%;cursor:default"><span class="sponsored">Sponsored</span>' +
+    '<div class="flyer" style="' + (ev ? '' : 'background:linear-gradient(120deg,#0B3A63,#0072C6);color:#fff;font-size:20px;font-family:Bricolage Grotesque;font-weight:800;padding:0 16px;text-align:center') + '">' + (ev ? '🛥️🎶' : esc(a.title || 'Your picture here')) + '</div>' +
+    '<div class="info"><div><b>' + esc(ev ? a.title : a.who || 'Company name') + '</b><span>' + (ev ? EVENT.date + ' · ' + EVENT.venue : esc(a.link || 'their website')) + '</span></div>' +
+    '<span class="get">' + (ev ? 'Get tickets' : 'Learn more') + '</span></div></div>';
+}
+function adminView() {
+  const s = ads; let body;
+  const tb = back => '<div class="topbar"><button class="tb" id="aBack">' + (back ? '← Back' : '') + '</button><span class="logo">Servly</span><span>☰</span></div>';
+  const inWeek = w => s.list.filter(a => a.week === w).length;
+  if (s.screen === 'list') {
+    body = tb(false) + '<div class="pad"><h2 class="h">Adverts</h2><div class="hint">Admin · only you see this</div>' +
+      '<button class="btn blue" id="newAd">+ Add an advert</button>' +
+      '<h3 style="margin-top:20px;font-size:17px">Home advert, week by week</h3><div class="hint">Up to 2 a week. Each person who opens Home sees one of them.</div>' +
+      WEEKS.map((w, i) => { const here = s.list.filter(a => a.week === i);
+        return '<div class="box"><div class="line" style="padding:0"><b>Week of ' + w + '</b><span class="hint">' + (here.length >= 2 ? 'Full' : (2 - here.length) + ' free') + '</span></div>' +
+          (here.length ? here.map(a => '<div class="line" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><span><b>' + esc(a.who) + '</b><br><span class="hint">' + (a.what === 'event' ? 'Event · tickets in Servly' : 'Company · opens ' + esc(a.link)) + '</span></span>' +
+            '<span class="chip" style="cursor:default;padding:3px 9px;font-size:12px;' + (a.pay === 'Paid' ? 'background:#E7F6EE;border-color:#9ED8B5;color:#145C38' : 'background:#FFF8D6;border-color:#F0D66A') + '">' + a.pay + '</span></div>' + (a.pay === 'Paid' ? '' : '<button class="chip" data-paid="' + s.list.indexOf(a) + '" style="margin-top:6px;padding:4px 10px;font-size:13px">Mark as paid</button>')).join('')
+            : '<div class="hint" style="margin-top:6px">Nothing booked</div>') + '</div>'; }).join('') +
+      '<div class="hint" style="margin-top:10px">An advert goes up on its Monday and comes down by itself after Sunday. It only shows once it is marked Paid.</div></div>';
+  } else {
+    const d = s.draft;
+    body = tb(true) + '<div class="pad"><h2 class="h">Add an advert</h2>' +
+      '<label class="f">What is it?</label><div class="chips"><button class="chip ' + (d.what === 'event' ? 'on' : '') + '" data-what="event">An event on Servly</button><button class="chip ' + (d.what === 'company' ? 'on' : '') + '" data-what="company">A company</button></div>' +
+      (d.what === 'event'
+        ? '<label class="f">Which event?</label><div class="ph" style="color:var(--text);background:#fff">' + EVENT.name + ' · ' + EVENT.host + ' ▾</div><div class="hint" style="margin-top:6px">The promoter made it with Host an event. Tapping the advert opens their ticket page.</div>'
+        : '<label class="f">Company name</label><input type="text" id="aWho" value="' + esc(d.who) + '">' +
+          '<label class="f">Their picture</label><div class="ph" style="height:70px;display:grid;place-items:center">📷 Upload the picture they sent</div>' +
+          '<label class="f">Words on the picture (demo only)</label><input type="text" id="aTitle" value="' + esc(d.title) + '">' +
+          '<label class="f">Where a tap goes</label><input type="text" id="aLink" value="' + esc(d.link) + '" placeholder="their website or WhatsApp">') +
+      '<label class="f">Which week?</label><div class="chips">' + WEEKS.map((w, i) => '<button class="chip ' + (d.week === i ? 'on' : '') + '" data-week="' + i + '" ' + (inWeek(i) >= 2 ? 'disabled style="opacity:.4"' : '') + '>' + w + (inWeek(i) >= 2 ? ' · full' : '') + '</button>').join('') + '</div>' +
+      '<label class="f">How they pay</label><div class="chips"><button class="chip ' + (d.how === 'invoice' ? 'on' : '') + '" data-how="invoice">Invoice (bank transfer)</button><button class="chip ' + (d.how === 'link' ? 'on' : '') + '" data-how="link">Card payment link</button></div>' +
+      '<div class="box"><div class="line"><span>Home advert, 1 week</span><span>EC$' + PRICE + '</span></div><div class="hint">Demo price. Yours to set.</div></div>' +
+      '<h3 style="margin-top:18px;font-size:17px">Preview</h3><div style="margin-top:8px">' + adCard(d) + '</div>' +
+      '<button class="btn blue" id="saveAd">' + (d.how === 'link' ? 'Save and send the payment link' : 'Save and make the invoice') + '</button></div>';
+  }
+  document.getElementById('stage').innerHTML = '<div class="col"><h2>You, in Admin</h2><p>You book every big advert yourself. Nobody can buy one with a button.</p><div class="phone">' + body + '</div></div>';
+  const q = id => document.getElementById(id);
+  const save = () => { ['aWho:who', 'aTitle:title', 'aLink:link'].forEach(p => { const [id, k] = p.split(':'); if (q(id)) s.draft[k] = q(id).value; }); };
+  document.querySelectorAll('[data-paid]').forEach(b => b.onclick = () => { s.list[+b.dataset.paid].pay = 'Paid'; toast('Marked paid. It goes up on its Monday.'); adminView(); });
+  if (q('aBack')) q('aBack').onclick = () => { s.screen = 'list'; adminView(); };
+  if (q('newAd')) q('newAd').onclick = () => { s.draft = { what:'company', who:'Island Phones', title:'Big phone sale this week', link:'islandphones.example', week:null, how:'invoice' }; s.screen = 'new'; adminView(); };
+  document.querySelectorAll('[data-what]').forEach(b => b.onclick = () => { save(); s.draft.what = b.dataset.what; if (b.dataset.what === 'event') s.draft.title = EVENT.name, s.draft.who = EVENT.host; adminView(); });
+  document.querySelectorAll('[data-week]').forEach(b => b.onclick = () => { if (b.disabled) return; save(); s.draft.week = +b.dataset.week; adminView(); });
+  document.querySelectorAll('[data-how]').forEach(b => b.onclick = () => { save(); s.draft.how = b.dataset.how; adminView(); });
+  ['aWho', 'aTitle', 'aLink'].forEach(id => { if (q(id)) q(id).oninput = () => { save(); }; });
+  if (q('saveAd')) q('saveAd').onclick = () => {
+    save(); const d = s.draft;
+    if (d.week === null) return toast('Pick a week');
+    if (d.what === 'company' && (!d.who.trim() || !d.link.trim())) return toast('Add the company name and where a tap goes');
+    s.list.push({ who:d.who, what:d.what, title:d.title, week:d.week, pay:d.how === 'link' ? 'Link sent' : 'Invoice sent', link:d.link });
+    toast(d.how === 'link' ? 'Saved. Payment link ready to send on WhatsApp.' : 'Saved. Invoice ready to send.');
+    s.screen = 'list'; adminView();
+  };
+}
+
+/* ---------- public "Advertise with Servly" page (website) ---------- */
+function advView() {
+  document.getElementById('stage').innerHTML = '<div class="col" style="width:760px"><h2>The website: servlyag.com/advertise</h2><p>Linked in the website footer and in the ☰ menu. It tells companies what they can get, then they message you.</p>' +
+    '<div class="phone" style="border-radius:14px;border-width:6px;height:auto;min-height:600px">' +
+    '<div class="topbar"><span class="logo">Servly</span><span class="hint">Advertise</span></div>' +
+    '<div class="hero" style="padding:28px 24px"><h3 style="font-size:28px">Put your business in front of people who are looking.</h3>' +
+    '<p style="color:#C9D6E2;margin:10px 0 0">People open Servly when they need something done in Antigua and Barbuda. Your advert sits near the top of Home, just under the search, where everyone looks.</p></div>' +
+    '<div class="pad" style="padding:20px 24px">' +
+    '<div style="display:flex;flex-wrap:wrap;gap:14px">' +
+    '<div class="box" style="flex:1 1 300px;margin:0"><h3 style="font-size:18px">Home advert</h3><p class="hint">Your picture near the top of Home for one week, just under the search, marked Sponsored. A tap opens your website or WhatsApp. At most 2 advertisers a week.</p><b>From EC$' + PRICE + ' a week</b> <span class="hint">(demo price)</span><div style="margin-top:12px">' + adCard({ what:'company', who:'Your business', title:'Your picture here', link:'your website' }) + '</div></div>' +
+    '<div class="box" style="flex:1 1 300px;margin:0"><h3 style="font-size:18px">Events and fêtes</h3><p class="hint">Sell your tickets on Servly with Host an event: ticket types, a code at the gate that can’t be copied, live sales, paid after the event. Add a Home advert for the week of your event and it opens your ticket page.</p><b>Tickets: a small fee per ticket</b><div style="margin-top:12px">' + adCard({ what:'event', title:EVENT.name }) + '</div></div>' +
+    '</div>' +
+    '<div class="box"><h3 style="font-size:18px">What you get to see</h3><p class="hint">How many people saw your advert and how many tapped it, sent to you after your week. Numbers will show here once Servly is open.</p></div>' +
+    '<button class="btn gold" id="advWa" style="max-width:340px">Message us on WhatsApp</button>' +
+    '<p class="hint">Adverts must be honest and legal. We can say no to any advert. See the advert rules in our Terms.</p>' +
+    '</div></div></div>';
+  document.getElementById('advWa').onclick = () => toast('Opens WhatsApp to 773-7859: "Hi Servly, I’d like to advertise."');
+}
+
+/* ---------- my events (for the host) ---------- */
+let mine = { screen:'list', ev:0 };
+function myEvents() {
+  return [
+    { name:EVENT.name, date:EVENT.date, time:EVENT.time, venue:EVENT.venue, flyer:'linear-gradient(120deg,#FF5E7E,#FFB443 55%,#3EC6E0)', emoji:'🛥️🎶',
+      types:EVENT.types.map((t,i) => ({ n:t.n, p:t.p, total:t.total, sold:t.total - t.left })), advert:{ from:'Mon 8 Feb', to:'Sun 14 Feb' }, payout:'Tue 16 Feb' },
+    { name:host.name, date:'Sat 20 Feb', time:'2 PM to 6 PM', venue:'Fort James Beach', flyer:'linear-gradient(120deg,#5BC0EB,#9BE564)', emoji:'🥂🌴',
+      types:host.types.map(t => ({ n:t.n || 'Ticket', p:+t.p || 0, total:+t.q || 0, sold:Math.floor((+t.q || 0) * 0.18) })), advert:null, payout:'Mon 22 Feb' },
+  ];
+}
+function mineView() {
+  const evs = myEvents(), s = mine, e = evs[s.ev]; let body;
+  const tb = back => '<div class="topbar"><button class="tb" id="mBack">' + (back ? '← Back' : '') + '</button><span class="logo">Servly</span><span>☰</span></div>';
+  if (s.screen === 'list') {
+    body = tb(false) + '<div class="pad"><h2 class="h">My events</h2><div class="hint">Everything you host, in one place</div>' +
+      evs.map((x, i) => {
+        const sold = x.types.reduce((a, t) => a + t.sold, 0), total = x.types.reduce((a, t) => a + t.total, 0);
+        return '<button class="ev" data-ev="' + i + '" style="background:#fff;color:var(--text);border:1px solid var(--line);margin:12px 0 0;width:100%">' +
+          '<div class="flyer" style="height:80px;background:' + x.flyer + ';font-size:34px">' + x.emoji + '</div>' +
+          '<div class="info"><div><b>' + esc(x.name) + '</b><span style="color:var(--muted)">' + x.date + ' · ' + sold + ' of ' + total + ' sold</span></div>' +
+          '<span class="get" style="background:#EEF4FA;color:#0B4F86">Open</span></div></button>';
+      }).join('') + '</div>';
+  } else if (s.screen === 'dash') {
+    const money = e.types.reduce((a, t) => a + t.sold * t.p, 0);
+    body = tb(true) + '<div class="pad"><h2 class="h">' + esc(e.name) + '</h2><div class="hint">' + e.date + ' · ' + e.time + ' · ' + esc(e.venue) + '</div>' +
+      '<div class="status" style="display:flex;align-items:center;gap:8px;font-weight:700;margin-top:8px"><i style="width:10px;height:10px;border-radius:50%;background:var(--green)"></i>Live: tickets on sale</div>' +
+      '<button class="btn blue" id="preview">See it as customers do</button>' +
+      '<div style="display:flex;gap:8px"><button class="btn line" id="mScan" style="flex:1">Scan tickets</button><button class="btn line" id="mShare" style="flex:1">Share link</button></div>' +
+      '<h3 style="margin-top:20px;font-size:17px">Sales</h3><div class="box" style="margin-top:8px">' +
+      e.types.map(t => '<div style="margin:6px 0 12px"><div class="line" style="padding:0"><span><b>' + esc(t.n) + '</b> · EC$' + t.p + '</span><span>' + t.sold + ' of ' + t.total + (t.sold >= t.total ? ' · Sold out' : '') + '</span></div>' +
+        '<div class="bar" style="width:100%"><i style="width:' + (t.total ? t.sold / t.total * 100 : 0) + '%"></i></div></div>').join('') +
+      '<div class="line total"><span>Sales so far</span><span>EC$' + money.toLocaleString() + '</span></div>' +
+      '<div class="hint">Paid to you on ' + e.payout + ', after the event, minus Servly’s fee per ticket.</div></div>' +
+      '<h3 style="margin-top:20px;font-size:17px">Home advert</h3>' +
+      (e.advert
+        ? '<div class="box" style="margin-top:8px"><div class="hint" style="margin-bottom:8px">Showing on Home <b>' + e.advert.from + ' to ' + e.advert.to + '</b>. This is exactly what people see:</div>' +
+          '<div class="ev" style="margin:0;width:100%;cursor:default"><span class="sponsored">Sponsored</span><div class="flyer">' + e.emoji + '</div>' +
+          '<div class="info"><div><b>' + esc(e.name) + '</b><span>' + e.date + ' · ' + esc(e.venue) + '</span></div><span class="get">Get tickets</span></div></div>' +
+          '<div class="hint" style="margin-top:8px">To change the advert or its dates, message Servly.</div></div>'
+        : '<div class="box" style="margin-top:8px"><div class="hint">No Home advert. People find this event in search, the Events list and the link you share.</div>' +
+          '<button class="btn line" id="askAd">Ask Servly about a Home advert</button></div>') +
+      '<button class="report" id="cancelEv" style="background:none;border:0;color:var(--red);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;margin-top:18px">Cancel this event</button></div>';
+  } else {
+    body = tb(true) + '<div style="background:var(--gold);color:var(--black);padding:10px 14px;font-weight:700;font-size:14px">Preview: this is how customers see your event</div>' +
+      '<div style="height:170px;background:' + e.flyer + ';display:grid;place-items:center;font-size:64px">' + e.emoji + '</div>' +
+      '<div class="pad"><h2 class="h">' + esc(e.name) + '</h2>' +
+      '<div class="box" style="margin-top:10px"><div class="line"><span>📅 ' + e.date + '</span><span>' + e.time + '</span></div><div class="line"><span>📍 ' + esc(e.venue) + '</span></div></div>' +
+      '<h3 style="margin-top:18px;font-size:17px">Tickets</h3><div class="box" style="margin-top:8px;padding:2px 14px">' +
+      e.types.map(t => { const left = t.total - t.sold; return '<div class="tt"><div><b>' + esc(t.n) + '</b><div>EC$' + t.p + '</div>' +
+        (left <= 0 ? '<div class="hint">Sold out</div>' : left <= 10 ? '<div class="left">Only ' + left + ' left</div>' : '') + '</div><span class="hint">Buttons off in preview</span></div>'; }).join('') +
+      '</div><p class="hint">Refunded automatically if the event is cancelled.</p></div>';
+  }
+  document.getElementById('stage').innerHTML = '<div class="col"><h2>The host, after sharing</h2><p>☰ → My events: preview, sales, the advert, Scan and Share, all in one place.</p><div class="phone">' + body + '</div></div>';
+  const q = id => document.getElementById(id);
+  if (q('mBack')) q('mBack').onclick = () => { if (s.screen === 'list') return; s.screen = s.screen === 'preview' ? 'dash' : 'list'; mineView(); };
+  document.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { s.ev = +b.dataset.ev; s.screen = 'dash'; mineView(); });
+  if (q('preview')) q('preview').onclick = () => { s.screen = 'preview'; mineView(); };
+  if (q('mScan')) q('mScan').onclick = () => setView('gate');
+  if (q('mShare')) q('mShare').onclick = () => toast('Opens WhatsApp with the event link ready to send.');
+  if (q('askAd')) q('askAd').onclick = () => toast('Opens a message to Servly about a Home advert (arranged and invoiced by Servly).');
+  if (q('cancelEv')) q('cancelEv').onclick = () => toast('Asks to confirm first. Everyone who bought a ticket is refunded automatically.');
+}
+
+function setView(v) {
+  view = v; clearInterval(qrTimer); clearInterval(bannerTimer);
+  ['Home','Buy','Gate','Host','Mine','Admin','Adv'].forEach(k => document.getElementById('v'+k).classList.toggle('on', v===k.toLowerCase()));
+  ({ home:homeView, buy:buyView, gate:gateView, host:hostView, mine:mineView, admin:adminView, adv:advView })[v]();
+}
+resetBuy(); gate = { n:0, in:0, sold:142, money:15880, last:null, lastId:0 }; host = { step:1, name:'Sunday Beach Brunch', types:[{ n:'General', p:75, q:100 }] };
+document.getElementById('vHome').onclick = () => setView('home');
+document.getElementById('vBuy').onclick = () => { resetBuy(); setView('buy'); };
+document.getElementById('vGate').onclick = () => setView('gate');
+document.getElementById('vHost').onclick = () => setView('host');
+document.getElementById('vAdmin').onclick = () => { ads.screen = 'list'; setView('admin'); };
+document.getElementById('vAdv').onclick = () => setView('adv');
+document.getElementById('vMine').onclick = () => { mine = { screen:'list', ev:0 }; setView('mine'); };
+setView('home');
+</script>
+</body>
+</html>
