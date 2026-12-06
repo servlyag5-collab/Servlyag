@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servly Stay: demo (not real)</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root { --blue:#0072C6; --red:#CE1126; --black:#111111; --gold:#FCD116; --text:#14212B; --bg:#FAFAF7; --navy:#0B3A63; --deep:#072742; --sea:#1C8FB8; --muted:#5B6B78; --line:#E3E6E8; --green:#1E9E5A; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#E4E8EB; color:var(--text); font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1,h2,h3 { font-family:"Bricolage Grotesque", system-ui, sans-serif; margin:0; }
+  .demo-bar { background:var(--deep); color:#fff; padding:14px 20px; display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; }
+  .demo-bar h1 { font-size:20px; }
+  .demo-bar .note { color:#B9CBDA; font-size:13px; flex:1 1 220px; }
+  .views { display:flex; flex-wrap:wrap; gap:4px; background:rgba(255,255,255,.08); padding:5px; border-radius:16px; }
+  .views button { border:0; background:transparent; color:#fff; border-radius:12px; padding:7px 12px; font:inherit; font-size:14px; cursor:pointer; }
+  .views button.on { background:var(--gold); color:var(--black); font-weight:700; }
+  .ribbon { height:3px; background:linear-gradient(90deg,var(--blue) 0 40%, #fff 40% 44%, var(--red) 44% 48%, var(--black) 48% 49.5%, var(--gold) 49.5% 50.5%, var(--black) 50.5% 52%, var(--red) 52% 56%, #fff 56% 60%, var(--blue) 60%); }
+  .stage { display:flex; flex-wrap:wrap; justify-content:center; gap:28px; padding:24px 16px 40px; }
+  .col { width:390px; max-width:100%; }
+  .col > h2 { font-size:17px; margin:0 0 4px 6px; }
+  .col > p { margin:0 0 10px 6px; color:var(--muted); font-size:13px; }
+  .phone { background:var(--bg); border-radius:30px; border:8px solid #16202A; height:760px; overflow:auto; position:relative; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  .tb { color:var(--muted); background:none; border:0; font:inherit; font-size:13px; cursor:pointer; min-width:52px; text-align:left; }
+  .wordmark { font-family:"Bricolage Grotesque"; font-weight:800; font-size:17px; color:var(--navy); letter-spacing:-.3px; }
+  .wordmark span { color:var(--sea); font-weight:700; }
+  .hint { color:var(--muted); font-size:13px; }
+  .pad { padding:16px; }
+  .h { font-size:23px; letter-spacing:-.4px; }
+
+  /* Guest home: a dusk harbour with the flag's sun setting on the sea line */
+  .dusk { position:relative; background:linear-gradient(180deg,#0B3A63 0%,#17578A 100%); color:#fff; padding:22px 18px 18px; overflow:hidden; }
+  .dusk .sun { position:absolute; right:30px; top:128px; width:84px; height:84px; border-radius:50%; background:var(--gold); box-shadow:0 0 0 14px rgba(252,209,22,.16), 0 0 40px 18px rgba(252,209,22,.18); }
+  .dusk .sea { position:absolute; left:0; right:0; top:192px; bottom:0; background:linear-gradient(180deg,#1C8FB8,#0E6E93); }
+  .dusk .glint { position:absolute; right:44px; width:56px; height:2px; background:rgba(252,209,22,.75); border-radius:2px; }
+  .dusk h2 { position:relative; font-size:31px; line-height:1.02; letter-spacing:-.8px; max-width:70%; }
+  .dusk p { position:relative; color:#D3E4F2; margin:8px 0 0; font-size:14px; max-width:72%; }
+  /* Sentence search: reads like what you'd say */
+  .sentence { position:relative; margin-top:118px; background:#fff; color:var(--text); border-radius:20px; padding:14px 14px 12px; font-family:"Bricolage Grotesque"; font-weight:600; font-size:19px; line-height:1.7; box-shadow:0 10px 30px rgba(4,25,45,.35); }
+  .slot { display:inline; border:0; background:#EEF5FB; color:var(--navy); border-bottom:2px solid var(--sea); border-radius:8px 8px 2px 2px; padding:1px 7px; font:inherit; cursor:pointer; }
+  .slot:hover { background:#E0EEF8; }
+  .findbtn { display:block; width:100%; margin-top:10px; border:0; border-radius:14px; padding:12px; background:var(--gold); color:var(--black); font:inherit; font-size:16px; font-weight:700; cursor:pointer; }
+  .islands { display:flex; gap:8px; overflow-x:auto; padding:14px 16px 2px; scrollbar-width:none; }
+  .isl { flex:none; border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:6px 12px; font:inherit; font-size:14px; cursor:pointer; color:var(--text); }
+  .isl.on { border-color:var(--navy); background:var(--navy); color:#fff; }
+  .isl[disabled] { color:#9AA5AE; cursor:not-allowed; }
+  .sect { display:flex; justify-content:space-between; align-items:baseline; margin:18px 16px 10px; }
+  .sect h3 { font-size:18px; }
+  /* Place cards: a wide photo with the sea-line edge, total price for your dates up front */
+  .place { display:block; width:calc(100% - 32px); margin:0 16px 16px; text-align:left; border:0; padding:0; background:#fff; border-radius:22px 22px 22px 6px; overflow:hidden; cursor:pointer; font:inherit; color:inherit; box-shadow:0 1px 0 var(--line), 0 6px 18px rgba(11,58,99,.07); }
+  .ph { height:170px; display:grid; place-items:center; font-size:58px; position:relative; }
+  .ph::after { content:""; position:absolute; left:0; right:0; bottom:0; height:5px; background:linear-gradient(90deg,var(--sea),var(--blue)); }
+  .ph .saved { position:absolute; right:12px; top:12px; background:rgba(255,255,255,.92); border-radius:10px; padding:4px 9px; font-size:12px; font-weight:700; color:var(--navy); }
+  .pl { padding:12px 14px 14px; }
+  .pl .row { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+  .pl b.n { font-family:"Bricolage Grotesque"; font-size:17px; }
+  .score { font-weight:700; color:var(--navy); white-space:nowrap; font-size:14px; }
+  .tot { margin-top:8px; display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .tot b { font-family:"Bricolage Grotesque"; font-size:19px; }
+  .nofee { background:#E6F4EC; color:#14603A; font-size:12px; font-weight:700; border-radius:8px; padding:2px 8px; }
+
+  .btn { display:block; width:100%; border:0; border-radius:14px; padding:13px; font:inherit; font-weight:700; cursor:pointer; margin-top:14px; }
+  .btn.gold { background:var(--gold); color:var(--black); }
+  .btn.navy { background:var(--navy); color:#fff; }
+  .btn.line { background:#fff; color:var(--navy); border:1.5px solid var(--navy); }
+  .box { background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px; margin-top:14px; }
+  .line { display:flex; justify-content:space-between; gap:10px; padding:5px 0; }
+  .line.total { border-top:1px solid var(--line); margin-top:6px; padding-top:10px; font-weight:700; }
+  .facts { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .fact { background:#EEF5FB; color:var(--navy); border-radius:10px; padding:5px 10px; font-size:13px; font-weight:600; }
+  .host { display:flex; gap:12px; align-items:center; }
+  .av { width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,var(--gold),#F59E0B); display:grid; place-items:center; font-weight:800; color:var(--black); flex:none; }
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:10px; text-align:center; font-size:13px; }
+  .cal .dn { color:var(--muted); font-size:11px; }
+  .cal button { border:0; border-radius:10px; padding:8px 0; font:inherit; font-size:13px; cursor:pointer; background:#F1F4F6; color:var(--text); }
+  .cal button.taken { background:repeating-linear-gradient(135deg,#EEF0F2 0 4px,#E2E6E9 4px 8px); color:#A9B3BB; cursor:not-allowed; text-decoration:line-through; }
+  .cal button.in { background:var(--navy); color:#fff; }
+  .cal button.mid { background:#D6E6F3; color:var(--navy); }
+  .cal button.blocked { background:var(--red); color:#fff; }
+  .cal button.booked { background:var(--sea); color:#fff; }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; margin-top:8px; font-size:12px; color:var(--muted); }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; vertical-align:middle; }
+  .steps { display:flex; gap:6px; margin-top:12px; }
+  .steps div { flex:1; height:5px; border-radius:3px; background:#D9E0E5; }
+  .steps div.on { background:var(--sea); }
+  .req { background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px; margin-top:12px; }
+  .chip { border:1px solid #C9D0D5; background:#fff; border-radius:999px; padding:6px 12px; cursor:pointer; font:inherit; font-size:14px; }
+  .chip.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .ph2 { border:1px solid #C9D0D5; border-radius:10px; padding:10px 12px; color:#9AA5AE; background:#F3F5F6; margin-top:8px; }
+  .icons { display:flex; gap:26px; justify-content:center; margin-top:8px; }
+  .appicon { width:84px; height:84px; border-radius:22px; display:grid; place-items:center; position:relative; overflow:hidden; }
+  .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--text); color:#fff; padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; max-width:90vw; }
+  .toast.show { opacity:1; }
+  .why { width:390px; max-width:100%; background:#fff; border-radius:18px; padding:16px 18px; align-self:flex-start; }
+  .why h2 { font-size:18px; margin-bottom:6px; }
+  .why li { margin:6px 0; }
+  .sheet-bg { position:absolute; inset:0; background:rgba(7,39,66,.45); display:flex; align-items:flex-end; z-index:8; }
+  .sheet { background:#fff; width:100%; border-radius:22px 22px 0 0; padding:16px; }
+  button:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+  @media (prefers-reduced-motion: no-preference) { .sun-rise { animation:rise 1.6s ease-out both; } @keyframes rise { from { transform:translateY(26px); } } }
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <h1>Servly Stay: how it would look</h1>
+  <div class="note">A demo only. Nothing is built, booked or paid. Places, names and prices are made up.</div>
+  <div class="views" id="views"></div>
+</div>
+<div class="ribbon"></div>
+<div class="stage" id="stage"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),2600); }
+const PLACES = [
+  { id:1, n:'Breezy hilltop cottage', where:'Jennings, Antigua', e:'🏡', bg:'linear-gradient(135deg,#BFE3F2,#F7E7B4)', night:280, clean:60, guests:4, beds:2, baths:1, score:'4.9', reviews:31, host:'Marcia', yrs:3, reply:'within an hour',
+    about:'Two bedrooms, sea view from the porch, ten minutes to Jolly Beach. Fast Wi-Fi.', rules:['Check-in after 3 PM','No parties','Pets on request'] },
+  { id:2, n:'Old Road beach studio', where:'Old Road, Antigua', e:'🌊', bg:'linear-gradient(135deg,#9FD9E8,#E9F6F9)', night:190, clean:40, guests:2, beds:1, baths:1, score:'4.8', reviews:18, host:'Devon', yrs:2, reply:'within a few hours',
+    about:'Steps from the sand. A small kitchen, a hammock and the sunset.', rules:['Check-in after 2 PM','No smoking inside'] },
+  { id:3, n:'Codrington lagoon room', where:'Codrington, Barbuda', e:'🦩', bg:'linear-gradient(135deg,#F7C9D4,#FCE9C4)', night:220, clean:0, guests:2, beds:1, baths:1, score:'New', reviews:0, host:'Ruth', yrs:0, reply:'within a day',
+    about:'A quiet room near the lagoon. Ask Ruth about frigate bird trips.', rules:['Check-in after 1 PM'] },
+];
+let S = { view:'guest', screen:'home', island:'Antigua', nights:3, guests:2, place:1, saved:{}, req:null, hostTab:'requests', blocked:{ 18:true, 19:true }, reqState:'waiting' };
+const VIEWS = [['guest','Guest: find a place'],['place','A place'],['trip','Request and pay'],['host','Host: requests and calendar'],['plans','Host plans'],['apps','App and website'],['why','Why it works']];
+function nav() {
+  document.getElementById('views').innerHTML = VIEWS.map(([k,l]) => `<button class="${S.view===k?'on':''}" data-v="${k}">${l}</button>`).join('');
+  document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
+}
+function go(v) { S.view = v; if (v==='guest') S.screen='home'; if (v==='trip') { S.req = S.req || { place:S.place, from:12, nights:S.nights }; } render(); }
+const P = () => PLACES.find(p => p.id === S.place);
+const total = (p, n) => p.night * n + p.clean;
+const topbar = (back) => `<div class="topbar"><button class="tb" id="back">${back?'← Back':''}</button><span class="wordmark">Servly <span>Stay</span></span><span>☰</span></div>`;
+
+function guestHome() {
+  return topbar(false) + `<div class="dusk">
+      <div class="sun sun-rise"></div><div class="sea"></div><div class="glint" style="top:200px"></div><div class="glint" style="top:208px;right:56px;width:34px"></div>
+      <h2>Stay a while.</h2>
+      <p>Homes and rooms across the islands, booked straight with the people who own them.</p>
+      <div class="sentence">I'm staying in <button class="slot" id="sIsland">${S.island}</button> for <button class="slot" id="sNights">${S.nights} nights</button> from <button class="slot" id="sDate">Fri 12 Feb</button> with <button class="slot" id="sGuests">${S.guests} ${S.guests===1?'person':'people'}</button>.
+        <button class="findbtn" id="find">Find a place</button></div>
+    </div>
+    <div class="islands">${['Antigua','Barbuda','St. Kitts','Dominica','St. Lucia'].map((i,k) => `<button class="isl ${S.island===i?'on':''}" data-isl="${i}" ${k>1?'disabled':''}>${i}${k>1?' · soon':''}</button>`).join('')}</div>
+    <div class="sect"><h3>Places in ${S.island}</h3><span class="hint">Total for ${S.nights} nights</span></div>
+    ${PLACES.filter(p => p.where.includes(S.island)).map(p => `<button class="place" data-p="${p.id}">
+      <div class="ph" style="background:${p.bg}">${p.e}${S.saved[p.id]?'<span class="saved">Saved</span>':''}</div>
+      <div class="pl"><div class="row"><b class="n">${p.n}</b><span class="score">${p.score==='New'?'New':'★ '+p.score}</span></div>
+        <div class="hint">${p.where} · ${p.guests} guests · ${p.beds} bedroom${p.beds>1?'s':''}</div>
+        <div class="tot"><b>EC$${total(p,S.nights).toLocaleString()}</b><span class="hint">for ${S.nights} nights, everything included</span><span class="nofee">No booking fee</span></div></div></button>`).join('')}
+    <p class="hint" style="margin:4px 16px 20px">Every price is the full amount you pay. Servly never adds a fee for guests.</p>`;
+}
+function placeScreen() {
+  const p = P();
+  return topbar(true) + `<div class="ph" style="height:230px;background:${p.bg};font-size:84px">${p.e}<span class="hint" style="position:absolute;right:12px;bottom:14px;background:rgba(255,255,255,.9);border-radius:8px;padding:2px 8px">1 / 6 photos</span></div>
+    <div class="pad"><h2 class="h">${p.n}</h2><div class="hint">${p.where}</div>
+      <div class="facts"><span class="fact">${p.guests} guests</span><span class="fact">${p.beds} bedroom${p.beds>1?'s':''}</span><span class="fact">${p.baths} bathroom</span><span class="fact">${p.score==='New'?'New place':'★ '+p.score+' · '+p.reviews+' reviews'}</span></div>
+      <p>${p.about}</p>
+      <div class="box"><div class="host"><div class="av">${p.host[0]}</div><div><b>Hosted by ${p.host}</b><div class="hint">${p.yrs?p.yrs+' years on Servly':'New host'} · usually replies ${p.reply}</div></div></div>
+        <button class="btn line" id="msgHost" style="margin-top:12px">Message ${p.host}</button></div>
+      <h3 style="margin-top:20px;font-size:18px">Pick your nights</h3><div class="hint">February · striped days are taken</div>
+      ${calendar(p)}
+      <div class="box"><div class="line"><span>EC$${p.night} × ${S.nights} nights</span><span>EC$${(p.night*S.nights).toLocaleString()}</span></div>
+        ${p.clean?`<div class="line"><span>Cleaning (set by ${p.host})</span><span>EC$${p.clean}</span></div>`:''}
+        <div class="line"><span>Servly fee</span><span>EC$0</span></div>
+        <div class="line total"><span>Total</span><span>EC$${total(p,S.nights).toLocaleString()}</span></div>
+        <div class="hint">${p.host} gets every dollar of this.</div></div>
+      <div class="box"><b>House rules</b>${p.rules.map(r=>`<div class="hint" style="margin-top:4px">• ${r}</div>`).join('')}</div>
+      <button class="btn gold" id="ask">Ask ${p.host} to book these nights</button>
+      <div class="hint" style="text-align:center;margin-top:6px">Nothing is paid until ${p.host} says yes.</div>
+      <button class="chip" id="save" style="margin-top:14px">${S.saved[p.id]?'✓ Saved':'Save this place'}</button></div>`;
+}
+function calendar(p, host) {
+  const taken = { 3:1,4:1,5:1,22:1,23:1 }, start = 12, end = start + S.nights;
+  let h = '<div class="cal">' + ['M','T','W','T','F','S','S'].map(d=>`<div class="dn">${d}</div>`).join('');
+  for (let d = 1; d <= 28; d++) {
+    let cls = '';
+    if (host) cls = S.blocked[d] ? 'blocked' : (d>=12 && d<15) ? 'booked' : taken[d] ? 'booked' : '';
+    else cls = taken[d] ? 'taken' : d===start ? 'in' : (d>start && d<=end) ? 'mid' : '';
+    h += `<button class="${cls}" data-day="${d}">${d}</button>`;
+  }
+  return h + '</div>' + (host ? '<div class="legend"><span><i style="background:var(--sea)"></i>Booked</span><span><i style="background:var(--red)"></i>Closed by you</span><span><i style="background:#F1F4F6"></i>Open</span></div>' : '');
+}
+function tripScreen() {
+  const p = PLACES.find(x => x.id === S.req.place), n = S.req.nights;
+  const st = S.reqState;
+  const stepIx = { waiting:1, accepted:2, card:2, paid:3 }[st];
+  let body = '';
+  if (st === 'waiting') body = `<div class="box"><b>Request sent to ${p.host}</b><div class="hint">${p.host} usually replies ${p.reply}. You'll get a notification.</div>
+      <button class="chip" id="simAccept" style="margin-top:10px">Demo: ${p.host} says yes</button></div>`;
+  else if (st === 'accepted') body = `<div class="box" style="border-color:#9ED8B5;background:#F2FBF6"><b>${p.host} said yes!</b><div class="hint">Pay ${p.host} within 24 hours to keep these nights.</div></div>
+      <button class="btn gold" id="toCard">See how to pay ${p.host}</button><div class="hint" style="text-align:center;margin-top:6px">You pay ${p.host} directly. Servly never takes a cut.</div>`;
+  else if (st === 'card') body = `<div class="box"><div class="line total" style="border:0;margin:0;padding:0"><span>Pay ${p.host}</span><span>EC$${total(p,n).toLocaleString()}</span></div>
+      <div class="hint" style="margin-top:4px">${p.host} takes these ways to pay:</div>
+      <div class="line" style="margin-top:8px"><span><b>Card</b><br><span class="hint">${p.host}'s own secure payment link</span></span><span class="chip">Open link</span></div>
+      <div class="line"><span><b>Bank transfer</b><br><span class="hint">${p.host}'s bank details</span></span><span class="chip">Show</span></div>
+      <div class="line"><span><b>On arrival</b><br><span class="hint">Cash or card when you check in</span></span><span></span></div></div>
+      <div class="box" style="border-color:var(--gold);background:#FFFBEA"><b>Stay safe</b><div class="hint">Only pay the host shown on this booking. Never send money to someone who messages you outside Servly.</div></div>
+      <button class="btn navy" id="paid">Demo: ${p.host} marks it paid</button>`;
+  else body = `<div class="box"><b>You're staying at ${esc(p.n)}</b><div class="hint">Fri 12 Feb to Mon 15 Feb · ${S.guests} people</div>
+      <div class="line" style="margin-top:8px"><span>Check-in</span><span>After 3 PM</span></div><div class="line"><span>Address</span><span>Shown now ${p.host} has your payment</span></div></div>
+      <button class="btn line" id="chat">Message ${p.host}</button><button class="btn line" id="again">Start over</button>`;
+  return topbar(true) + `<div class="pad"><h2 class="h">My stays</h2><div class="hint">${esc(p.n)} · ${n} nights</div>
+    <div class="steps">${[1,2,3].map(i=>`<div class="${i<=stepIx?'on':''}"></div>`).join('')}</div>
+    <div class="hint" style="display:flex;justify-content:space-between;margin-top:4px"><span>Asked</span><span>Host said yes</span><span>Paid to host</span></div>${body}</div>`;
+}
+function hostScreen() {
+  const p = PLACES[0];
+  const tabs = `<div style="display:flex;gap:6px;margin-top:12px">${[['requests','Requests'],['calendar','Calendar'],['place','My place']].map(([k,l])=>`<button class="chip ${S.hostTab===k?'on':''}" data-ht="${k}">${l}</button>`).join('')}</div>`;
+  let body = '';
+  if (S.hostTab === 'requests') body = `<div class="req"><div class="host"><div class="av" style="background:linear-gradient(135deg,#9FD9E8,#1C8FB8);color:#fff">J</div><div><b>James wants Fri 12 to Mon 15 Feb</b><div class="hint">3 nights · 2 people · from Toronto</div></div></div>
+      <p class="hint" style="margin:10px 0 0">"Hi Marcia, we're coming for a wedding in St. John's. Is early check-in possible?"</p>
+      <div class="line total"><span>You'll get</span><span>EC$${total(p,3).toLocaleString()}</span></div><div class="hint">All of it. Servly takes no cut.</div>
+      <div style="display:flex;gap:8px"><button class="btn gold" id="yes" style="flex:1">Say yes</button><button class="btn line" id="no" style="flex:1">Say no</button></div></div>`;
+  else if (S.hostTab === 'calendar') body = `<div class="box"><b>February</b><div class="hint">Tap a day to close it or open it again.</div>${calendar(p, true)}
+      <div class="hint" style="margin-top:10px">Also on another booking site? Link its calendar so a night booked there closes here by itself.</div>
+      <button class="btn line" id="sync">Link another calendar</button></div>`;
+  else body = `<div class="box"><b>${p.n}</b><div class="hint">${p.where} · EC$${p.night} a night · cleaning EC$${p.clean}</div>
+      <div class="line" style="margin-top:8px"><span>Showing to guests</span><span style="color:var(--green);font-weight:700">Yes</span></div>
+      <div class="line"><span>Your plan</span><span>Stay Host · 1 place</span></div>
+      <div class="line"><span>How guests pay you</span><span>Card link · Bank transfer · On arrival</span></div>
+      <div class="line"><span>This month</span><span>9 nights booked</span></div><div class="hint">Plan price is the same whether you get 1 booking or 30.</div></div>`;
+  return topbar(false) + `<div class="pad"><h2 class="h">Hosting</h2><div class="hint">Marcia · Breezy hilltop cottage</div>${tabs}${body}</div>`;
+}
+function plansScreen() {
+  const plans = [['Stay Host','1 place: a room, apartment or house','EC$175'],['Stay Plus','2 to 3 places','EC$350'],['Stay Pro','4 to 10 places or rooms, for guesthouses','EC$750'],['Stay Hotel','11 to 30 rooms (31 to 80 rooms EC$3,000; more, ask us)','EC$1,500']];
+  return topbar(true) + `<div class="pad"><h2 class="h">Host on Servly Stay</h2><p class="hint" style="margin-top:6px">One monthly price. No commission. Whatever your guests pay is yours.</p>
+    ${plans.map(([n,w,pr],i)=>`<div class="box" style="${i===0?'border:2px solid var(--navy)':''}"><div class="line" style="padding:0"><b style="font-family:Bricolage Grotesque;font-size:18px">${n}</b><b>${pr} / month</b></div><div class="hint">${w}</div></div>`).join('')}
+    <div class="box"><b>Compare</b><div class="line" style="margin-top:6px"><span>A month with 20 nights at EC$280</span><span>EC$5,600</span></div>
+      <div class="line"><span>Booking sites taking about 15%</span><span style="color:var(--red)">− EC$840</span></div>
+      <div class="line"><span>Stay Host on Servly</span><span style="color:var(--green)">− EC$175</span></div>
+      <div class="hint">One good night pays for the whole month.</div></div>
+    <div class="box"><b>Pay for a year</b><div class="hint">Get 2 months free.</div></div>
+    <div class="box"><b>Founding hosts</b><div class="hint">The first hosts in each island get a free start, like Founding Businesses on Servly.</div></div></div>`;
+}
+function appsScreen() {
+  return `<div class="col" style="width:760px"><h2>Its own app and website, same Servly account</h2><p>Visitors from abroad look for places on the web first, so Stay gets a website and its own app. One login works in both Servly and Servly Stay.</p>
+    <div class="box" style="margin:0"><div class="icons">
+      <div style="text-align:center"><div class="appicon" style="background:#fff;border:1px solid var(--line)"><svg width="46" height="58" viewBox="0 0 46 58"><path d="M23 2C11.4 2 2 11.3 2 22.8 2 38 23 56 23 56s21-18 21-33.2C44 11.3 34.6 2 23 2z" fill="#0072C6"/><text x="23" y="31" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="20" fill="#fff">S</text></svg></div><div class="hint" style="margin-top:6px">Servly</div></div>
+      <div style="text-align:center"><div class="appicon" style="background:linear-gradient(180deg,#0B3A63 0 60%,#1C8FB8 60%)"><div style="position:absolute;right:10px;top:22px;width:34px;height:34px;border-radius:50%;background:#FCD116;clip-path:inset(0 0 30% 0)"></div><svg width="46" height="58" viewBox="0 0 46 58" style="position:relative"><path d="M23 2C11.4 2 2 11.3 2 22.8 2 38 23 56 23 56s21-18 21-33.2C44 11.3 34.6 2 23 2z" fill="#fff"/><path d="M12 25 23 15l11 10v10H12z" fill="#0B3A63"/></svg></div><div class="hint" style="margin-top:6px">Servly Stay</div></div>
+    </div>
+    <div class="line" style="margin-top:16px"><span><b>Website</b></span><span>stay.servlyag.com (later its own address)</span></div>
+    <div class="line"><span><b>Apps</b></span><span>"Servly Stay" on the App Store and Google Play</span></div>
+    <div class="line"><span><b>Accounts</b></span><span>The same login as Servly</span></div>
+    <div class="line"><span><b>Built from</b></span><span>The same code and database as Servly</span></div>
+    <div class="line"><span><b>Money shown</b></span><span>EC$ with US$ beside it for visitors</span></div></div></div>`;
+}
+function whyScreen() {
+  return `<div class="why" style="width:760px"><h2>Why it's different, and why monthly works</h2><ul>
+    <li><b>It doesn't look like other booking apps.</b> A dusk harbour with the flag's sun on the sea, a search you read as a sentence, price cards that show the whole total, Servly's own colours and words ("Ask to book", "Hosting", "Stay Host"). Same jobs, different look.</li>
+    <li><b>The total, up front.</b> People trust a price that doesn't grow at checkout, so every card shows the full amount for the nights you chose.</li>
+    <li><b>"No booking fee" is the big selling point for guests.</b> On the big sites guests or hosts lose a slice of every booking. Here, nothing.</li>
+    <li><b>Hosts like a flat monthly price.</b> People tend to prefer a fixed bill they can plan for over paying a share each time, and a cut of every booking feels like losing part of what they earned.</li>
+    <li><b>The risk to watch:</b> a host who gets few bookings may stop paying. So Stay has to bring guests: a website visitors find, sharing links, and a free start for founding hosts.</li>
+    <li><b>Hosts will also be on other sites.</b> Linking calendars stops double bookings, which hosts will ask for first.</li>
+  </ul></div>`;
+}
+
+function render() {
+  nav();
+  const st = document.getElementById('stage');
+  if (S.view === 'apps') { st.innerHTML = appsScreen(); return; }
+  if (S.view === 'why') { st.innerHTML = whyScreen(); return; }
+  let screen, title, sub;
+  if (S.view === 'guest' || S.view === 'place') {
+    if (S.view === 'place') S.screen = 'place';
+    screen = S.screen === 'place' ? placeScreen() : guestHome();
+    title = 'A visitor looking for a place'; sub = 'Tap the blue words in the sentence, then tap a place.';
+  } else if (S.view === 'trip') { screen = tripScreen(); title = 'Asking to book, then paying'; sub = 'The host says yes first. Nothing is paid before that.'; }
+  else if (S.view === 'host') { screen = hostScreen(); title = 'A host'; sub = 'Requests, a calendar to close nights, and their place.'; }
+  else { screen = plansScreen(); title = 'Host plans (proposed prices)'; sub = 'Monthly, never a percentage.'; }
+  st.innerHTML = `<div class="col"><h2>${title}</h2><p>${sub}</p><div class="phone" id="phone">${screen}</div></div>`;
+  wire();
+}
+function wire() {
+  const q = id => document.getElementById(id);
+  if (q('back')) q('back').onclick = () => { if (S.view==='place' || S.screen==='place') { S.view='guest'; S.screen='home'; } else if (S.view==='trip') { S.view='place'; } else if (S.view==='plans') { S.view='host'; } render(); };
+  if (q('sIsland')) q('sIsland').onclick = () => { S.island = S.island==='Antigua'?'Barbuda':'Antigua'; render(); };
+  if (q('sNights')) q('sNights').onclick = () => { S.nights = S.nights>=7 ? 1 : S.nights+1; render(); };
+  if (q('sGuests')) q('sGuests').onclick = () => { S.guests = S.guests>=4 ? 1 : S.guests+1; render(); };
+  if (q('sDate')) q('sDate').onclick = () => toast('Opens a calendar to pick the first night.');
+  if (q('find')) q('find').onclick = () => { document.getElementById('phone').scrollTo({ top:520, behavior:'smooth' }); };
+  document.querySelectorAll('[data-isl]').forEach(b => b.onclick = () => { if (b.disabled) return; S.island = b.dataset.isl; render(); });
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.place = +b.dataset.p; S.screen='place'; S.view='place'; render(); });
+  if (q('save')) q('save').onclick = () => { S.saved[S.place] = !S.saved[S.place]; render(); };
+  if (q('msgHost')) q('msgHost').onclick = () => toast(`Opens a chat with ${P().host}, like Servly messages.`);
+  if (q('ask')) q('ask').onclick = () => { S.req = { place:S.place, from:12, nights:S.nights }; S.reqState='waiting'; S.view='trip'; render(); toast('Request sent. Nothing paid yet.'); };
+  document.querySelectorAll('.cal [data-day]').forEach(b => b.onclick = () => {
+    const d = +b.dataset.day;
+    if (S.view==='host') { if (b.classList.contains('booked')) return toast('A guest has this night.'); S.blocked[d] = !S.blocked[d]; render(); }
+    else toast(b.classList.contains('taken') ? 'That night is taken.' : 'In the app you pick your first and last night here.');
+  });
+  if (q('simAccept')) q('simAccept').onclick = () => { S.reqState='accepted'; render(); };
+  if (q('toCard')) q('toCard').onclick = () => { S.reqState='card'; render(); };
+  if (q('paid')) q('paid').onclick = () => { S.reqState='paid'; render(); toast('Booked. The address and check-in details are now in My stays.'); };
+  if (q('chat')) q('chat').onclick = () => toast('Opens the chat with the host.');
+  if (q('again')) q('again').onclick = () => { S.reqState='waiting'; S.view='guest'; S.screen='home'; render(); };
+  document.querySelectorAll('[data-ht]').forEach(b => b.onclick = () => { S.hostTab = b.dataset.ht; render(); });
+  if (q('yes')) q('yes').onclick = () => toast('James gets a notification to pay. The nights are held for 24 hours.');
+  if (q('no')) q('no').onclick = () => toast('James is told kindly, and the nights stay open.');
+  if (q('sync')) q('sync').onclick = () => toast('Paste the calendar link from the other site. Nights booked there close here by themselves.');
+}
+render();
+</script>
+</body>
+</html>
