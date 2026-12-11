@@ -118,9 +118,8 @@ They are sent by the database through Expo's free push service. To switch them o
    **Android** does not support push (that's an Expo limitation), so use the test build there.
 3. The first time someone logs in on a phone, the app asks permission. Each phone is saved in the
    `push_tokens` table.
-4. iPhone sounds (v49, 2026-12-11): the iPhone app carries `assets/sounds/messages.wav` and `updates.wav`, and
-   each notification names its sound. Run `supabase/upgrade-v49-iphone-sounds.sql` once (any time; older builds
-   just play the normal sound).
+4. iPhone sounds (v49, 2026-12-11): the iPhone app carries `assets/sounds/messages_ios.wav` and `updates_ios.wav`, and
+   each notification names its sound. v49 and v50 were run on 2026-12-11 (v50 renamed the files so Android builds work).
 
 ---
 

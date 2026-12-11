@@ -47,8 +47,8 @@
           "sounds": [
             "./assets/sounds/messages.mp3",
             "./assets/sounds/updates.mp3",
-            "./assets/sounds/messages.wav",
-            "./assets/sounds/updates.wav"
+            "./assets/sounds/messages_ios.wav",
+            "./assets/sounds/updates_ios.wav"
           ]
         }
       ],
