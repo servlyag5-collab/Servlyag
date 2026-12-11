@@ -34,7 +34,7 @@ export const PRIVACY: Section[] = [
   { heading: 'Who can see your information', body: [
     'Public: listings, business names and descriptions, prices, locations, photos, reviews and merchant replies. A merchant\'s phone number is public only if they turn on "Show my phone number to customers".',
     'Only the two people in a conversation can read its messages and bookings.',
-    'Service providers who help us run Servly (hosting and database: Supabase; notifications: Expo; emails such as password resets: Resend; app crash reports: Sentry; the payment provider: CyberSource through Antigua Commercial Bank) process data only on our behalf.',
+    'Service providers who help us run Servly (hosting and database: Supabase; notifications: Expo; emails such as password resets: Resend; app crash reports: Sentry; the payment provider: CyberSource through Antigua Commercial Bank; plans bought in the phone apps: Apple, Google and RevenueCat, which receives your Servly account number and those purchases, not your name or email) process data only on our behalf.',
     'We may share information if the law requires it, or to protect the safety of users.',
   ] },
   { heading: 'How long we keep it', body: [
@@ -121,6 +121,10 @@ export const REFUNDS: Section[] = [
   { heading: 'Refunds', body: [
     'Once a month has started, the payment for that month is not refundable, including for unused days or features, unless the law requires otherwise.',
     'This also applies if listings are hidden or removed because they broke our Terms of Service.',
+  ] },
+  // Owner approved 2026-12-09 (docs/IN-APP-PURCHASE-PLAN.md, decision 6).
+  { heading: 'Paying through the App Store or Google Play', body: [
+    'If you paid through the App Store or Google Play, refunds are handled by Apple or Google under their rules. You manage or cancel that subscription in your App Store or Google Play account settings.',
   ] },
   { heading: 'Billing mistakes', body: [
     `If you were charged by mistake (for example charged twice, charged after we confirmed your cancellation, or charged the wrong amount), tell us within 30 days of the charge through Contact support or ${CONTACT}. We will refund the amount charged by mistake.`,

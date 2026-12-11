@@ -118,6 +118,40 @@ They are sent by the database through Expo's free push service. To switch them o
    **Android** does not support push (that's an Expo limitation), so use the test build there.
 3. The first time someone logs in on a phone, the app asks permission. Each phone is saved in the
    `push_tokens` table.
+4. iPhone sounds (v49, 2026-12-11): the iPhone app carries `assets/sounds/messages.wav` and `updates.wav`, and
+   each notification names its sound. Run `supabase/upgrade-v49-iphone-sounds.sql` once (any time; older builds
+   just play the normal sound).
+
+---
+
+## 4b. Continue with Google / Sign in with Apple (built 2026-12-11, OFF)
+
+The login and sign-up screen gets "Continue with Google" (website, Android, iPhone) and "Continue with Apple"
+(iPhone app only). Both stay hidden until switched on. Apple rule 4.8: the iPhone app may only show Google when
+Apple is on too, so the app hides Google on iPhones until then. New Google/Apple users choose a screen name once.
+Never paste the Client secret into the Claude chat: paste it straight into Supabase.
+
+**Google (can be done now):**
+1. https://console.cloud.google.com, top bar: pick the **servly-ag** project (the Firebase one).
+2. Menu > **Google Auth Platform** (or APIs & Services > OAuth consent screen) > Get started:
+   App name **Servly AG**, user support email servlyag5@gmail.com, Audience **External**, contact email
+   support@servlyag.com. Then **Branding**: logo, home page https://servlyag.com, privacy https://servlyag.com/privacy,
+   terms https://servlyag.com/terms, authorised domains `servlyag.com` and `supabase.co`.
+   **Audience** > Publish app (In production). Only the basic email and profile details are asked, so no review is needed.
+3. **Clients** > Create client > type **Web application**, name "Servly login".
+   Authorised redirect URI: `https://uaeatlkrfbznabybawdi.supabase.co/auth/v1/callback`. Create.
+4. Supabase > Authentication > **Sign In / Providers** > **Google**: switch on, paste the Client ID and Client secret, Save.
+5. Supabase > Authentication > **URL Configuration** > Redirect URLs: make sure these are listed:
+   `servlyag://**`, `https://servlyag.com/**`, `https://servly-founders.netlify.app/**`,
+   `https://startling-crumble-f0ead8.netlify.app/**`, `http://localhost:8090/**` (testing).
+6. Tell Claude: it sets `EXPO_PUBLIC_GOOGLE_LOGIN=on` in `.env` and in EAS (preview and production), then tests it.
+
+**Apple (after Apple approves the developer account):**
+1. https://developer.apple.com/account > Certificates, Identifiers & Profiles > Identifiers > `com.servlyag.app`
+   (the first iPhone build creates it) > tick **Sign in with Apple** > Save.
+2. Supabase > Authentication > Sign In / Providers > **Apple**: switch on, Client IDs = `com.servlyag.app`, Save.
+   (The iPhone app signs in directly with Apple, so no secret key is needed.)
+3. Tell Claude: it sets `EXPO_PUBLIC_APPLE_LOGIN=on` in EAS and makes the iPhone build.
 
 ---
 
@@ -168,6 +202,30 @@ card number) > back to Servly > the plan switches on for a month and the receipt
 closes the page early, CyberSource still tells Servly. Not built yet: the automatic monthly charge.
 Remember the app-store rules: Apple and Google generally require their own billing for things bought
 inside an app; taking payment on a website is the usual approach. Check the current rules before publishing.
+
+### 6b. Paying in the phone apps (Apple / Google), built 2026-12-09
+
+Plan and reasons: `docs/IN-APP-PURCHASE-PLAN.md`. Two tracks:
+- **Track A (now):** the iPhone and Android apps show plans without prices, Pay, Renew or website hints. Merchants pay
+  on the website. Nothing to switch on.
+- **Track B (ready, OFF):** the five plans sold through Apple / Google, via RevenueCat. To switch it on, in order:
+  1. Supabase > SQL Editor: run `supabase/upgrade-v48-store-billing.sql` (after v47).
+  2. RevenueCat: free account and project; connect App Store Connect and Google Play (Claude gives the steps).
+     Products (same ids in both stores): `servly_starter_monthly`, `servly_starter_bookings_monthly`,
+     `servly_growth_monthly`, `servly_growth_bookings_monthly`, `servly_business_monthly`.
+  3. Supabase > Edge Functions > Secrets: `RC_WEBHOOK_AUTH` (a long random text you make up) and `RC_SECRET_KEY`
+     (RevenueCat secret key, starts with sk_). Never paste them in chat.
+  4. Terminal: `npx supabase functions deploy store-events payment-start`.
+  5. RevenueCat > Integrations > Webhooks: URL `https://uaeatlkrfbznabybawdi.supabase.co/functions/v1/store-events`,
+     Authorization header = the same text as `RC_WEBHOOK_AUTH`. Send a test event (it answers "test").
+  6. `.env` and EAS (preview + production): `EXPO_PUBLIC_RC_IOS_KEY`, `EXPO_PUBLIC_RC_ANDROID_KEY` (public keys) and
+     `EXPO_PUBLIC_IAP=on`. Then a new build (or an over-the-air update to a build that already has the package).
+
+What merchants see with Track B: the store's price on each plan, Restore purchases, Manage subscription, Terms of Use
+and Privacy links. Buttons show only for store payers, people with no plan, or in the last 7 days of a free trial or
+website-paid month. Buying in the app turns website automatic payments off, and the website refuses a payment while
+a store subscription renews, so nobody pays twice. Refunds from Apple/Google end the plan at once. Store payments show
+in Receipts as "Paid through the App Store / Google Play" (Apple/Google send the receipt), in US dollars.
 
 ---
 

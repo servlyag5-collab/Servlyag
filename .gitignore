@@ -52,3 +52,9 @@ launch/
 
 # Founders website (link only for founding businesses before launch; rebuild with npm run build:web:founders)
 founders/
+
+# Store screenshot demo logins (test passwords, this computer only)
+supabase/demo-screenshots/*.local.*
+
+# Store reviewers' test login (password stays on this computer)
+supabase/store-review/*.local.*

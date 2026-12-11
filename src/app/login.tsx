@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LegalLinks } from '../components/LegalLinks';
 import { PasswordInput } from '../components/PasswordInput';
+import { ScreenNameStep, SocialButtons, socialLoginShown } from '../components/SocialLogin';
 import { WideSplit } from '../components/WideSplit';
 import { TopBar } from '../components/Menu';
 import { savedInvite } from '../lib/invite';
@@ -27,6 +28,8 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [info, setInfo] = useState(''); // good news, shown in blue
+  // After a first Google/Apple sign-in: the suggested screen name (null = not needed).
+  const [needName, setNeedName] = useState<string | null>(null);
 
   const [invite, setInvite] = useState(''); // a Founding invite code from the link, waiting on this device
   useEffect(() => { savedInvite().then(setInvite); }, []);
@@ -61,9 +64,13 @@ export default function Login() {
         <TopBar />
         <WideSplit>
         <View style={ui.card}>
+          {needName !== null ? <ScreenNameStep suggested={needName} onDone={leave} /> : (<>
           <Text style={ui.h2}>{title}</Text>
           {!!invite && mode !== 'reset' && (
             <Text style={{ color: colors.ink, lineHeight: 22 }}>Welcome, Founding Business! Your code {invite} is saved. {mode === 'up' ? 'Create your account with the email address we sent it to.' : 'Log in with the email address we sent it to.'} Then it fills in by itself.</Text>
+          )}
+          {mode !== 'reset' && (
+            <SocialButtons onError={setMsg} onSignedIn={(n) => (n === null ? leave() : setNeedName(n))} />
           )}
           {mode === 'reset' && <Text style={ui.muted}>Enter the email you signed up with and we'll send you a link to choose a new password.</Text>}
           {/* Your name (saved as screen_name) shows on reviews and messages sent as a customer. A business name is asked for later, on Offer a service. */}
@@ -89,6 +96,7 @@ export default function Login() {
             {busy ? <ActivityIndicator color="#fff" /> : <Text style={[ui.btnText, { color: '#fff' }]}>{button}</Text>}
           </Pressable>
           {mode === 'up' && <LegalLinks prefix="By signing up you agree to our" />}
+          {mode === 'in' && socialLoginShown && <LegalLinks prefix="By continuing you agree to our" />}
           <Pressable onPress={() => switchTo(mode === 'up' ? 'in' : mode === 'reset' ? 'in' : 'up')}>
             <Text style={{ color: colors.blue, fontWeight: '700', textAlign: 'center' }}>
               {mode === 'in' ? 'New to Servly? Create an account' : mode === 'reset' ? 'Back to log in' : 'Have an account? Log in'}
@@ -97,6 +105,7 @@ export default function Login() {
           <Pressable onPress={leave}>
             <Text style={{ color: colors.muted, fontWeight: '700', textAlign: 'center' }}>Keep browsing without an account</Text>
           </Pressable>
+          </>)}
         </View>
         </WideSplit>
       </ScrollView>

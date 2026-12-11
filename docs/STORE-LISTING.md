@@ -13,8 +13,8 @@ either the Coming soon page or the launch website must be on servlyag.com (both 
 | Support / contact | https://servlyag.com/contact |
 | Marketing / website | https://servlyag.com |
 | Terms (Apple: "License agreement", optional) | https://servlyag.com/terms |
-| Account deletion (Google asks for a web link) | https://servlyag.com/account (log in > Delete my account), or email servlyag5@gmail.com |
-| Support email | servlyag5@gmail.com |
+| Account deletion (Google asks for a web link) | https://servlyag.com/account (log in > Delete my account), or email support@servlyag.com |
+| Support email | support@servlyag.com |
 | Support phone | +1 (268) 773-7859 |
 
 ## Names and short text
@@ -52,7 +52,7 @@ SAFE AND LOCAL
 • Delete your account at any time from Account
 • Made in Antigua and Barbuda for Antigua and Barbuda
 
-Questions? servlyag5@gmail.com · +1 (268) 773-7859 · servlyag.com
+Questions? support@servlyag.com · +1 (268) 773-7859 · servlyag.com
 ```
 Note: payment wording ("monthly plans") must match the final payment decision before submitting.
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { IN_APP_BUYING, STORE_APP } from '../lib/storeBilling';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
@@ -153,24 +154,26 @@ export default function Offer() {
         <View style={ui.card}>
           <Text style={ui.h2}>{gate.active ? `Your plan: ${gate.plan?.name}` : `Your chosen plan: ${(gate.chosen ?? gate.plan)?.name}`}</Text>
           <Text style={ui.muted}>{limit === null ? `${gate.used} listings published (unlimited).` : `${gate.used} of ${limit} listing${limit === 1 ? '' : 's'} used.`}</Text>
-          {!gate.active && (
+          {!gate.active && STORE_APP && !IN_APP_BUYING && <Text style={ui.muted}>Your listings show to customers once your plan is active.</Text>}
+          {!gate.active && (!STORE_APP || IN_APP_BUYING) && (
             <Text style={ui.muted}>
               Waiting for payment. Your listings go live once payment is confirmed
               {gate.chosen && gate.chosen.max_services !== limit ? `, and you can then publish up to ${gate.chosen.max_services ?? 'unlimited'} listings.` : '.'}
             </Text>
           )}
-          <Pressable onPress={() => router.push({ pathname: '/plan', params: { next: 'offer' } })}>
+          {(!STORE_APP || IN_APP_BUYING) && <Pressable onPress={() => router.push({ pathname: '/plan', params: { next: 'offer' } })}>
             <Text style={{ color: colors.blue, fontWeight: '700' }}>Change plan</Text>
-          </Pressable>
+          </Pressable>}
         </View>
 
         {full ? (
           <View style={ui.card}>
             <Text style={ui.h2}>You've used all your listings</Text>
+            {STORE_APP && !IN_APP_BUYING ? <Text style={ui.muted}>Your plan allows {limit} listing{limit === 1 ? '' : 's'}.</Text> : <>
             <Text style={ui.muted}>Upgrade your plan to publish more services. If you already chose a bigger plan, you can add more once payment is confirmed.</Text>
             <Pressable style={[ui.btn, ui.primary]} onPress={() => router.push({ pathname: '/plan', params: { next: 'offer' } })}>
               <Text style={[ui.btnText, { color: '#fff' }]}>Upgrade your plan</Text>
-            </Pressable>
+            </Pressable></>}
           </View>
         ) : (
           <>
@@ -216,9 +219,11 @@ export default function Offer() {
           )}
         </View>
 
-        <Text style={gate.plan?.booking_included ? { color: colors.blue, fontWeight: '700' } : ui.muted}>
-          {gate.plan?.booking_included ? 'Bookings are included with your plan: customers can book you right in the app.' : `Want customers to book you right in the app? Upgrade to bookings (+${addonPrice ?? 25} XCD / month) on your Plan screen.`}
-        </Text>
+        {(gate.plan?.booking_included || !STORE_APP || IN_APP_BUYING) && <Text style={gate.plan?.booking_included ? { color: colors.blue, fontWeight: '700' } : ui.muted}>
+          {gate.plan?.booking_included ? 'Bookings are included with your plan: customers can book you right in the app.'
+            : STORE_APP ? 'Want customers to book you right in the app? Upgrade to bookings on your Plan screen.'
+            : `Want customers to book you right in the app? Upgrade to bookings (+${addonPrice ?? 25} XCD / month) on your Plan screen.`}
+        </Text>}
 
         {!!err && <Text style={ui.error}>{err}</Text>}
         <Pressable style={[ui.btn, ui.primary]} onPress={save} disabled={busy}>

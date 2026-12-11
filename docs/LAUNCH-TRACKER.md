@@ -6,7 +6,7 @@ the date, or just tell Claude "mark X as done" and it will update it.
 
 Marks: `[x]` done · `[ ]` to do · `[?]` not sure yet (please confirm) · `[~]` waiting on someone else
 
-Launch date: **15 December 2026 or 7 January 2027** (not final yet)
+Launch date: **7 January 2027** (owner's decision 2026-11-12)
 
 ---
 
@@ -47,8 +47,8 @@ Launch date: **15 December 2026 or 7 January 2027** (not final yet)
   (about 202.50 XCD) a month + 4% of every payment. Full list and gaps: `docs/ACB-REQUIREMENTS.md`
 - [ ] **Website ready for ACB's review** (see `docs/ACB-REQUIREMENTS.md`): live servlyag.com, full
   address, support email + phone, public pricing page, delivery + security + restrictions wording, card logos.
-  Done: address, email, phone (2026-11-20), pricing, delivery/security/restrictions wording. Left: site live
-  on servlyag.com, official Visa/Mastercard logos (ask ACB).
+  Done: address, email, phone (2026-11-20), pricing, delivery/security/restrictions wording. servlyag.com live
+  (Coming soon page, 2026-12-05). Left: official Visa/Mastercard logos (ask ACB).
 - [x] Business address: Old Road Village, St. Mary's Parish, Antigua (2026-11-06)
 - [x] Support email: servlyag5@gmail.com (2026-11-06)
 - [x] **Support phone number**: (268) 773-7859, the business number (2026-11-20). Now on the website's Contact page, the Coming soon page and receipts.
@@ -67,7 +67,13 @@ Launch date: **15 December 2026 or 7 January 2027** (not final yet)
 - [x] Put the payment functions online, then a test payment (2026-11-10: Growth + bookings, 125.00 XCD, paid)
 - [x] Build the automatic monthly charge (Claude, 2026-11-10: database v33 + payment-renewals; online; first real charge waits on CyberSource tokenization)
 - [x] CyberSource: XCD outlet ID and terminal ID set up by the rep; first full test payment through Servly worked (2026-11-10)
-- [ ] Decide how merchants pay in the store apps (options in docs/STORE-BILLING.md, 2026-11-09): website-only payment is likely to be rejected by Apple and Google; the app's Pay button must change before submitting. Owner leaning to option 1 (website + Apple/Google billing), final decision another day; not built yet
+- [x] Decide how merchants pay in the store apps (2026-12-09): two tracks. A = first submission with website payment only, the apps show no prices, Pay button or website link. B = Apple/Google in-app purchase built now as the backup if A is rejected.
+- [x] **In-app purchase plan approved** (2026-12-09, "as recommended": RevenueCat, five products, 7-day trial rule, invite codes website only, refund sentence, install + v48 OK). Built the same day: Track A (apps show no prices or Pay) and Track B (in-app buying, switched OFF). Tests pass.
+- [ ] Run v48 (`supabase/upgrade-v48-store-billing.sql`) and deploy `store-events` + `payment-start` (only needed for Track B; safe any time; OWNER-GUIDE 6b)
+- [ ] RevenueCat account + project, connected to Apple and Google (after the store accounts)
+- [ ] Switch in-app buying ON as soon as the accounts, agreements and products are ready (owner 2026-12-09: the app should do everything, including the bookings upgrade and later Specials; ideally in the first submission)
+- [x] In-app prices (owner 2026-12-09): website + about 17% (17.6% keeps the same money): Starter US$21.99, Starter + bookings US$32.99, Growth US$43.99, Growth + bookings US$54.99, Business US$74.99
+- [ ] When the Apple/Google accounts exist: Paid Applications Agreement, bank + tax forms, Apple Small Business Program (15%), create the 5 subscriptions, sandbox testers
 - [x] Password-reset email through Resend works: test arrived 2026-11-09, from "Servly AG" <noreply@servlyag.com>, signed by servlyag.com, encrypted, landed in the inbox (not spam)
 - [x] CyberSource: allow saving cards (Payment Tokenization) on the Servly Test profile; then add Supabase secret CYBS_SAVE_CARD = yes (2026-11-13: test card saved, ACCEPT 100; CYBS_SAVE_CARD = yes)
 - [x] Email provider (SMTP): Resend, sending as Servly AG <noreply@servlyag.com>; password reset tested end to end (2026-11-02)
@@ -75,9 +81,9 @@ Launch date: **15 December 2026 or 7 January 2027** (not final yet)
 - [ ] Supabase paid plan BEFORE 7 January (free projects pause after about a week with no activity, and the free plan allows only about 200 people connected live at once: the most likely cause of a launch-day slowdown)
 - [x] Lawyer review of Privacy Policy, Terms, Refund Policy (2026-12-01: lawyer-approved, DRAFT banner removed, commit 25368ae; accounts 18+ only, payment records kept 7 years).
   Asked the lawyer about the consultation fee (2026-11-06): **$409** (EC or US dollars: please confirm)
-- [ ] Check Apple and Google rules on charging merchants outside their billing
+- [x] Check Apple and Google rules on charging merchants outside their billing (2026-11-09 in docs/STORE-BILLING.md; re-checked 2026-12-09 in docs/IN-APP-PURCHASE-PLAN.md)
 - [x] Support email (servlyag5@gmail.com) is on the Contact page and in the footer of the website and the Coming soon page
-- [ ] **Coming soon page for servlyag.com: BUILT 2026-11-16, not online.** Switch on after meeting ACB: run v38, add COMING_SOON_WHATSAPP (optional), build, drag coming-soon/out to a NEW Netlify site, point servlyag.com at it (steps in coming-soon/README.md). Before launch (7 Jan 2027): move servlyag.com to the app site and send the launch notice to the sign-up list, then delete the list.
+- [x] **Coming soon page for servlyag.com: ONLINE** (2026-12-05; checked loading 2026-12-07). Before launch (7 Jan 2027): move servlyag.com to the app site and send the launch notice to the sign-up list, then delete the list.
 - [ ] Point servlyag.com at the Netlify site and make it public. Owner's decision 2026-11-06: NOT yet;
   only when going back to the bank (ACB needs it live for its review)
 - [x] Launch date: **7 January 2027** (owner's decision 2026-11-12)
@@ -97,9 +103,12 @@ Launch date: **15 December 2026 or 7 January 2027** (not final yet)
 - [x] Supabase keys added to EAS: preview and production (production confirmed 2026-11-16), plus the payment page address for both. Launch builds are tracked in **docs/LAUNCH-KIT.md** (owner: everything ready ahead of time)
 - [x] Android test build installed and checked on a real phone (2026-11-11, push works)
 - [x] Push notifications tested on the real build: Android test push received (2026-11-11; Firebase + FCM V1 set up). iPhone needs the Apple Developer account
-- [ ] Apple Developer account (US$99/year) and Google Play account (US$25 once): owner, expected Tue/Wed 1-2 Dec
+- [x] **D-U-N-S number: 815154458** (D&B case 11376881, created 9 Dec 2026; listed as "Servly Ag", Old Road Village, Saint Mary; no phone on the record yet: add (268) 773-7859 through D&B so Apple's checks match)
+- 2026-12-11: Apple refused the Organization enrolment ("could not be verified as a legal entity"): Servly AG is a registered BUSINESS NAME (certificate B6963/2026, owner Jensen Anthony), not a company, so Apple needs an Individual enrolment. The App Store will show the seller as Jensen Anthony until Servly becomes a company (Ltd) and the account is converted.
+- 2026-12-11: Google Play: Organization account Servly AG created and paid (ID 4770284412740012273); trader status declared; website servlyag.com verified (Search Console TXT record in GoDaddy: keep it); identity documents under review; phone verification unlocks after. Contact email support@servlyag.com (ImprovMX forwarding to servlyag5@gmail.com: 2 MX + SPF records in GoDaddy). Apple: enrolled as Individual (Jensen Anthony), paid, in review.
+- [ ] Apple Developer account (US$99/year, enrol as an Organization with the D-U-N-S number) and Google Play account (US$25 once, Organization account): owner, from about 11 Dec (Apple's lookup can take a few business days to see a new number). **Owner's decision 2026-12-09: apply as an Organization for both on Friday 11 Dec. Cut-off 18 Dec: if Apple has not approved by then, enrol as an Individual (Jensen Anthony) that day and convert to Organization later.**
 - [x] Trial Android store build OK (2026-11-27, not uploaded) and Expo packages updated
-- [ ] Store listings: description, links and privacy form answers DRAFTED 2026-11-27 in docs/STORE-LISTING.md; screenshots still to take (owner, 6 on the phone); iPad: phones only (2026-11-28). Privacy forms (Apple privacy label, Google Data safety): include **Search history: collected, not linked to the user** (search insights, v39), plus the account, messages, payments, call taps and notification data in the Privacy Policy
+- [ ] Store listings: description, links and privacy form answers DRAFTED 2026-11-27 in docs/STORE-LISTING.md; screenshots: 6 for Apple and 6 for Google made 2026-12-10 in docs/store-screenshots/ (owner to review); iPad: phones only (2026-11-28). Privacy forms (Apple privacy label, Google Data safety): include **Search history: collected, not linked to the user** (search insights, v39), plus the account, messages, payments, call taps and notification data in the Privacy Policy
 - [ ] Netlify site switched from Private to Public (just before store submission)
 - [ ] Submit Android build · [ ] Submit iPhone build
 
@@ -190,3 +199,8 @@ Short dated notes the brief should know about (decisions, things you are waiting
 - 2026-12-03: Commit 012cc59 (2 Dec): menu "Run a business?", founding invite link, /get QR page (saved). Database check: all required updates OK (v18-v41); read-only probe shows v42 (Away) and v46 (invites where they choose a plan) installed. v43-v45 still not confirmed. Unsaved in git: v46 files, ListedAsQuestion, photo upload fix, merchant tour, Starter photo viewer (16 files). Apple/Google accounts and ACB outcome not yet known.
 - 2026-12-04: Commit c3d295b (3 Dec) saved all of yesterday's unsaved work (v46 files, ListedAsQuestion, photo upload fix, merchant tour, Starter photo viewer); git clean. Database check: all required updates OK (v18-v41). Apple/Google accounts, ACB outcome and v43-v45 still not confirmed.
 - 2026-12-05: No commits since 3 Dec. Database check: all required updates OK (v18-v41). Apple/Google accounts (3 days past expected), ACB outcome and v43-v45 still not confirmed.
+- 2026-12-07: servlyag.com online (Coming soon page, 5 Dec) and loading. Commits 5-6 Dec: security v47, plans for Specials, Jobs, Tickets and Servly Stay; all pushed. Database check OK (v18-v41); read-only probe found the v38 and v47 tables. Not confirmed: payment functions deployed after v47, v43-v45, Apple/Google accounts, ACB outcome.
+- 2026-12-08: No commits since 6 Dec. servlyag.com and the founders site both load. Database check OK (v18-v41). Still not confirmed: Apple/Google accounts, ACB outcome, store billing decision, v43-v45, payment functions deployed after v47.
+- 2026-12-10: Database check OK (v18-v41) on retry; both websites load. Store billing work from 9 Dec (Track A/B, v48, store-events) NOT yet saved in git; v48 not run. Apple/Google sign-ups tomorrow 11 Dec. Still not confirmed: ACB outcome, v43-v45, payment functions deployed after v47.
+- 2026-12-11: Database check OK (v18-v41); both websites load. Store screenshots made 10 Dec (6 Apple + 6 Google). Still no commits since 6 Dec (store billing work unsaved). Apple/Google Organization sign-ups today. Top line launch date corrected to 7 January 2027 (decided 12 Nov).
+- 2026-12-09: No commits since 6 Dec. Database check OK (v18-v41). D-U-N-S number received; Apple/Google Organization accounts on Fri 11 Dec (cut-off 18 Dec). Still not confirmed: ACB outcome, store billing decision, v43-v45, payment functions deployed after v47.

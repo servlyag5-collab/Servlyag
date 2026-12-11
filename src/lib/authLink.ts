@@ -31,6 +31,11 @@ export function useAuthLink() {
   return url;
 }
 
+// The kept link right now (null when none), for screens that check once instead of listening.
+export function keptAuthLink() {
+  return kept;
+}
+
 // Forget the kept link once it has been used (each link works only once).
 export function clearAuthLink() {
   kept = null;

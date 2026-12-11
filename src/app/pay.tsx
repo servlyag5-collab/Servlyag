@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
-import { router, useLocalSearchParams, type Href } from 'expo-router';
+import { Redirect, router, useLocalSearchParams, type Href } from 'expo-router';
+import { STORE_APP } from '../lib/storeBilling';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TopBar } from '../components/Menu';
 import { PinLoader } from '../components/PinLoader';
@@ -11,7 +12,12 @@ const FN = `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/payment-start`;
 // The website page that hands the merchant to CyberSource's secure payment page (ACB). Checkout opens it
 // with a one-time link (order + secret); it gets the signed payment form from Servly's server and sends
 // it straight on. Card details are only ever typed on CyberSource's page, never in Servly.
-export default function Pay() {
+// Phone apps (Apple / Google rules): no website payment there, so this screen sends them back to Plan.
+export default function PayScreen() {
+  return STORE_APP ? <Redirect href="/plan" /> : <Pay />;
+}
+
+function Pay() {
   const { order, s } = useLocalSearchParams<{ order: string; s: string }>();
   const [error, setError] = useState('');
 

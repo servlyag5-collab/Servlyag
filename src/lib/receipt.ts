@@ -4,7 +4,7 @@ import * as Sharing from 'expo-sharing';
 import { colors, flag } from './theme';
 
 // Your business details, printed at the top of every receipt. Fill in what you'd like merchants to see.
-export const SELLER = { name: 'Servly AG', address: 'Old Road Village, St. Mary\'s Parish, Antigua and Barbuda', phone: '+1 (268) 773-7859', email: 'servlyag5@gmail.com', website: '' };
+export const SELLER = { name: 'Servly AG', address: 'Old Road Village, St. Mary\'s Parish, Antigua and Barbuda', phone: '+1 (268) 773-7859', email: 'support@servlyag.com', website: '' };
 
 export type Payment = {
   id: string; tier_id: string; amount: number; currency: string; booking_addon: boolean;

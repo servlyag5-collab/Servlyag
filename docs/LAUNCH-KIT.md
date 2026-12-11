@@ -34,9 +34,12 @@ A public but UNLISTED copy of the app for founding businesses only (Netlify's fr
 The store builds are the only things that can't be redone in minutes, so these come first:
 | Item | Status | Why it matters |
 |---|---|---|
-| How merchants pay inside the phone apps (`docs/STORE-BILLING.md`) | 🟡 owner to decide | Apple/Google may reject a Pay button that only sends merchants to the website. The store builds must have the final behaviour. |
+| How merchants pay inside the phone apps (`docs/IN-APP-PURCHASE-PLAN.md`, approved 2026-12-09) | ✅ Track A built 2026-12-09 (apps show no prices, Pay, Renew or website hints). Track B built and OFF (RevenueCat package installed, v48 written not run, `store-events` not deployed). ⛔ Track B switch-on waits on the Apple/Google accounts, products, RevenueCat and the owner's in-app prices (OWNER-GUIDE 6b) | The new package is native: the next store/preview build includes it. Over-the-air updates can't reach the 2026-11-27 preview build any more (new fingerprint). |
+| Coming soon site and launch websites | Coming soon REBUILT 2026-12-11 with the new policy text: owner drags `coming-soon/out` onto the timely-pithivier Netlify site. Launch website 🔁 rebuild: Refund Policy and Privacy Policy text changed 2026-12-09 (store payments, RevenueCat) | Batch with the next website upload (Netlify credits) |
 | Crash reporting (Sentry) | ✅ installed and wired 2026-11-17, OFF until the owner's Sentry DSN is added; needs a new build | Owner: create the free Sentry account + React Native project, send Claude the DSN. |
-| iPhone notification sounds (WAV copies) | ⛔ not made yet (may need ffmpeg: ask first) | Built into the iPhone app. |
+| iPhone notification sounds (WAV copies) | ✅ made 2026-12-11 (`assets/sounds/*.wav`, in app.json) · run `supabase/upgrade-v49-iphone-sounds.sql` once | Built into the iPhone app; v49 tells iPhones which sound to play. |
+| Continue with Google / Sign in with Apple | ✅ built 2026-12-11, OFF · ⛔ Google: owner sets up Google Cloud + Supabase (OWNER-GUIDE 4b); Apple: after the Apple account | Must be in the store builds if wanted in the first version (new packages). |
+| Store reviewer test login + notes | ✅ written 2026-12-11 (`docs/STORE-REVIEW-NOTES.md`; password in gitignored `supabase/store-review/`) · owner runs the .local.sql once | Both stores reject apps they can't log in to. |
 | Expo package updates | ✅ done 2026-11-27 (18 updated; types, 100 tests and expo-doctor 20/20 pass) | Do again right before the final builds if Expo releases more. |
 | Apple Developer account (US$99/year) | ⛔ owner | No iPhone build can be made without it. |
 | Google Play developer account (US$25 once) | ⛔ owner | Needed to submit (an Android build can be made before). |
@@ -68,4 +71,5 @@ The store builds are the only things that can't be redone in minutes, so these c
 - 2026-11-24: Founders website online at https://servly-founders.netlify.app. Launch-day redirect built (`founders-redirect/`). First-time guide fixed for phones with the browser's page zoom turned up (outlines landed in the wrong place; `src/lib/measure.ts`); founders, test and launch websites rebuilt.
 - 2026-11-27: Expo packages updated. Trial Android store build (de32b3a0) and a new preview APK (db2b14c2, runtime 654516d9…) both built OK. Store listing text and privacy form answers drafted (docs/STORE-LISTING.md).
 - 2026-12-02: QR sticker page `/get` added to the Coming soon site and the app (store links empty until launch day). Coming soon site and launch website rebuilt with it (nothing uploaded).
+- 2026-12-09: In-app purchase plan written and approved; Track A built, Track B built and switched off (v48 not run).
 - 2026-12-01: Lawyer review done. Legal pages final (accounts 18+ only, payment records kept 7 years, DRAFT banner removed). Phone update published; test, founders, launch and coming-soon websites rebuilt.

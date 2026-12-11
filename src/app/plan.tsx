@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,6 +16,8 @@ import { myTrialEnd, planStatus } from '../lib/trial';
 import { ratePct, useAbst } from '../lib/abst';
 import { colors, ui } from '../lib/theme';
 import { PinLoader } from '../components/PinLoader';
+import { BUY_WINDOW_DAYS, IN_APP_BUYING, STORE_APP, buyPlan, canBuyNow, loadPrices, manage, productId, restore, storeName,
+  type StoreSub } from '../lib/storeBilling';
 
 type T = { id: string; name: string; monthly_price: number; max_services: number | null; priority_rank: number; booking_included: boolean };
 const FEATURED = 'plus'; // Growth: shown with the flag frame and a "Most popular" badge
@@ -52,6 +54,12 @@ export default function Plan() {
   const [welcome, setWelcome] = useState<string | null>(null); // trial started: its end, for the welcome card
   const [starting, setStarting] = useState<string | null>(null);
   const [startErr, setStartErr] = useState('');
+  // Phone apps (docs/IN-APP-PURCHASE-PLAN.md): no website prices or Pay there. With in-app buying on, the five
+  // plans are sold through Apple / Google at the store's own price.
+  const [storeSub, setStoreSub] = useState<StoreSub | null>(null);
+  const [prices, setPrices] = useState<Record<string, string>>({});
+  const [buying, setBuying] = useState<string | null>(null);
+  const [buyMsg, setBuyMsg] = useState('');
 
   useEffect(() => {
     (async () => {
@@ -67,6 +75,12 @@ export default function Plan() {
         myTrialEnd(user!.id),
       ]);
       setTrialEnd(tr);
+      if (STORE_APP) {
+        const ss = await supabase.from('store_subscriptions').select('store,product_id,tier_id,booking,status,will_renew,expires_at')
+          .eq('merchant_id', user!.id).maybeSingle();
+        setStoreSub((ss.data as StoreSub | null) ?? null);
+      }
+      if (IN_APP_BUYING) loadPrices(user!.id).then(setPrices).catch((e) => setBuyMsg(e?.message ?? 'Store prices could not be loaded.'));
       // A plan or trial is already running: an invite code saved on this device is no longer needed.
       if (tr || (p.data?.plan_expires_at && new Date(p.data.plan_expires_at) > new Date())) forgetInvite();
       setLive((s.data as KeepItem[]) ?? []);
@@ -111,13 +125,43 @@ export default function Plan() {
 
   async function go(t: T) {
     if (!me) return;
+    if (STORE_APP) return IN_APP_BUYING ? buyInApp(t) : undefined;
     const booking = withBooking(t);
     await supabase.from('profiles').update({ requested_tier: t.id, booking_requested: booking }).eq('id', me.id);
     router.push({ pathname: '/checkout', params: { tier: t.id, booking: booking ? '1' : '0', ...(next ? { next } : {}) } });
   }
 
+  // In-app purchase (Track B). The plan only changes once Apple / Google, through RevenueCat, tell Servly's
+  // server (store-events); this waits for that, then reloads.
+  async function buyInApp(t: T) {
+    if (!me) return;
+    const product = productId(t.id, withBooking(t));
+    setBuying(t.id); setBuyMsg('');
+    const r = await buyPlan(me.id, product, storeSub);
+    if (r !== 'ok') { setBuying(null); if (r !== 'cancelled') setBuyMsg(r); return; }
+    for (let i = 0; i < 15; i++) {
+      await new Promise((ok) => setTimeout(ok, 2000));
+      const { data } = await supabase.from('store_subscriptions').select('product_id,expires_at').eq('merchant_id', me.id).maybeSingle();
+      if (data && String(data.product_id).startsWith(product) && data.expires_at && new Date(data.expires_at) > new Date()) break;
+    }
+    setBuying(null);
+    if (next === 'offer' && live.length === 0) return router.replace({ pathname: '/offer', params: { paid: '1' } });
+    setReload((n) => n + 1);
+  }
+  async function restoreBuys() {
+    if (!me) return;
+    setBuyMsg('');
+    const r = await restore(me.id);
+    setBuyMsg(r === 'ok' ? 'Purchases restored. Your plan will update in a moment.' : r);
+    setTimeout(() => setReload((n) => n + 1), 4000);
+  }
+
   const active = !!me?.plan_expires_at && new Date(me.plan_expires_at) > new Date();
   const current = tiers.find((t) => t.id === me?.tier_id);
+  // Track B: when the in-app buttons show (store payer: always; otherwise only in the last 7 days of a trial or paid month).
+  const storeRenews = !!storeSub && storeSub.will_renew && storeSub.status === 'active' && !!storeSub.expires_at && new Date(storeSub.expires_at) > new Date();
+  const buyOpen = IN_APP_BUYING && (storeRenews || !active || canBuyNow(me?.plan_expires_at));
+  const buyFrom = active && me?.plan_expires_at ? bookingDay(new Date(new Date(me.plan_expires_at).getTime() - BUY_WINDOW_DAYS * 864e5).toISOString()) : '';
   const keptTitles = (change?.keep_listings ?? []).map((id) => live.find((l) => l.id === id)?.title).filter(Boolean).join(', ');
 
   return (
@@ -136,35 +180,59 @@ export default function Plan() {
             {!!startErr && <Text style={ui.error}>{startErr}</Text>}
           </View>
         )}
-        {!!me && !active && !trialEnd && !ready && !welcome && <InviteCode initial={invite} onReady={setReady} onStarted={started} />}
-        {next === 'offer' && <Text style={ui.muted}>Your plan decides how many services you can list. You'll create your listing right after checkout.</Text>}
-        <Text style={[ui.muted, { fontSize: 14, lineHeight: 20 }]}>
+        {!STORE_APP && !!me && !active && !trialEnd && !ready && !welcome && <InviteCode initial={invite} onReady={setReady} onStarted={started} />}
+        {next === 'offer' && <Text style={ui.muted}>Your plan decides how many services you can list.{STORE_APP ? '' : " You'll create your listing right after checkout."}</Text>}
+        {IN_APP_BUYING && (
+          <View style={[ui.card, { gap: 8 }]}>
+            <Text style={{ fontSize: 14, lineHeight: 20, color: colors.ink }}>
+              Plans are monthly subscriptions through {storeName(Platform.OS === 'ios' ? 'apple' : 'google')}. They renew automatically every month until you cancel, at least 24 hours before the end of the month, in your {Platform.OS === 'ios' ? 'App Store' : 'Google Play'} account settings.
+            </Text>
+            <Text style={{ fontSize: 14 }}>
+              <Text style={{ color: colors.blue, fontWeight: '700', textDecorationLine: 'underline' }} onPress={() => router.push('/terms')}>Terms of Use</Text>
+              {'  ·  '}
+              <Text style={{ color: colors.blue, fontWeight: '700', textDecorationLine: 'underline' }} onPress={() => router.push('/privacy')}>Privacy Policy</Text>
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
+              <Pressable style={[ui.btn, ui.outline, { paddingVertical: 8 }]} onPress={restoreBuys}><Text style={[ui.btnText, { color: colors.ink }]}>Restore purchases</Text></Pressable>
+              {!!storeSub && !!me && <Pressable style={[ui.btn, ui.outline, { paddingVertical: 8 }]} onPress={() => manage(me.id)}><Text style={[ui.btnText, { color: colors.ink }]}>Manage subscription</Text></Pressable>}
+            </View>
+            {!!buyMsg && <Text style={ui.muted}>{buyMsg}</Text>}
+          </View>
+        )}
+        {!STORE_APP && <Text style={[ui.muted, { fontSize: 14, lineHeight: 20 }]}>
           Plans renew every month until you cancel. No refund once a month has started.{' '}
           <Text style={{ color: colors.blue, fontWeight: '700', textDecorationLine: 'underline' }} onPress={() => router.push('/refunds' as Href)}>
             Refund and Cancellation Policy
           </Text>
-        </Text>
+        </Text>}
         {!me ? (loadErr ? <Text style={ui.error}>{loadErr}</Text> : <PinLoader />) : (
           <>
             <Text style={{ fontSize: 16, color: active ? colors.blue : colors.red, fontWeight: '700' }}>
-              {active ? planStatus(current?.name, me.plan_expires_at!, trialEnd) : ready ? 'Choose your plan to start your free trial.' : 'No active plan. Your listings are hidden from customers until you pay.'}
+              {active ? planStatus(current?.name, me.plan_expires_at!, trialEnd) : ready ? 'Choose your plan to start your free trial.'
+                : STORE_APP ? (IN_APP_BUYING ? 'No active plan. Choose one below to show your listings to customers.' : "You don't have an active plan. Your listings are hidden from customers.")
+                : 'No active plan. Your listings are hidden from customers until you pay.'}
             </Text>
+            {storeRenews && <Text style={ui.muted}>Renews automatically through {storeName(storeSub!.store)}.</Text>}
+            {IN_APP_BUYING && !buyOpen && !!buyFrom && <Text style={ui.muted}>You can choose a plan here from {buyFrom}.</Text>}
+            {IN_APP_BUYING && buyOpen && !!trialEnd && <Text style={ui.muted}>A plan chosen now starts today. Your free trial ends on {bookingDay(trialEnd)}.</Text>}
             {!!change?.next_tier && (
               <View style={[ui.card, { borderColor: colors.gold, borderWidth: 2, gap: 6 }]}>
                 <Text style={ui.h2}>Moving to {change.next_tier_name} on {new Date(change.next_tier_at!).toLocaleDateString()}</Text>
                 <Text style={ui.muted}>
                   You keep {current?.name} until then.{keptTitles ? ` You're keeping: ${keptTitles}.` : ''} Other listings over the {change.next_tier_name} limit
-                  will be paused. Renew {current?.name} before then to stay on it.
+                  will be paused.{STORE_APP ? '' : ` Renew ${current?.name} before then to stay on it.`}
                 </Text>
               </View>
             )}
             {tiers.map((t) => {
               const isCurrent = active && me.tier_id === t.id;
               const price = t.monthly_price + (withBooking(t) ? addon : 0);
+              const storePrice = prices[productId(t.id, withBooking(t))];
+              const isStoreCurrent = storeRenews && storeSub!.product_id.startsWith(productId(t.id, withBooking(t)));
               const body = (
                 <>
                   {isCurrent &&<Text style={{ color: colors.blue, fontWeight: '800', letterSpacing: 2, fontSize: 12 }}>YOUR CURRENT PLAN</Text>}
-                  <Text style={ui.h2}>{t.name} · {t.monthly_price} XCD / month{abst.on ? ` + ABST ${ratePct(abst)}` : ''}</Text>
+                  <Text style={ui.h2}>{STORE_APP ? t.name : `${t.name} · ${t.monthly_price} XCD / month${abst.on ? ` + ABST ${ratePct(abst)}` : ''}`}</Text>
                   <Text style={ui.muted}>Business profile, customer messaging and call</Text>
                   <Text style={ui.muted}>{t.max_services ?? 'Unlimited'} service listing{t.max_services === 1 ? '' : 's'}</Text>
                   {t.priority_rank > 0 && <Text style={ui.muted}>{t.priority_rank > 1 ? 'Top placement in search' : 'Priority placement in search'}</Text>}
@@ -176,7 +244,7 @@ export default function Plan() {
                         <Ionicons name={withBooking(t) ? 'checkbox' : 'square-outline'} size={26} color={colors.blue} />
                         <View style={{ flex: 1 }}>
                           <Text style={{ fontSize: 16, fontWeight: '700', color: colors.ink }}>Upgrade to bookings: let customers book you</Text>
-                          <Text style={{ fontSize: 14, color: colors.muted, lineHeight: 20 }}>Fill your calendar without back-and-forth messages · +{addon} XCD / month</Text>
+                          <Text style={{ fontSize: 14, color: colors.muted, lineHeight: 20 }}>Fill your calendar without back-and-forth messages{STORE_APP ? '' : ` · +${addon} XCD / month`}</Text>
                         </View>
                       </Pressable>
                       <Text style={{ fontSize: 13, color: colors.muted, marginLeft: 36 }}>Or get bookings included with Business.</Text>
@@ -195,6 +263,17 @@ export default function Plan() {
                         <Text style={[ui.btnText, { color: '#fff' }]}>{starting === t.id ? 'Starting...' : `Start free trial on ${t.name}`}</Text>
                       </Pressable>
                     </>
+                  ) : STORE_APP ? (
+                    // Phone apps: no website price or Pay (Track A); in-app buying (Track B) shows the store's price.
+                    IN_APP_BUYING && buyOpen && (isStoreCurrent ? (
+                      <Text style={{ color: colors.blue, fontWeight: '800' }}>Your current plan{storePrice ? ` · ${storePrice} / month` : ''}</Text>
+                    ) : (
+                      <Pressable style={[ui.btn, ui.primary]} onPress={() => choose(t)} disabled={!!buying || !storePrice}>
+                        <Text style={[ui.btnText, { color: '#fff' }]}>
+                          {buying === t.id ? 'Waiting for the store...' : storePrice ? `Choose ${t.name}${withBooking(t) ? ' with bookings' : ''} · ${storePrice} / month` : 'Loading price...'}
+                        </Text>
+                      </Pressable>
+                    ))
                   ) : (
                     <Pressable style={[ui.btn, ui.primary]} onPress={() => choose(t)}>
                       <Text style={[ui.btnText, { color: '#fff' }]}>{isCurrent ? 'Renew' : 'Choose'} {t.name} · {price} XCD{abst.on ? ' + ABST' : ''}</Text>

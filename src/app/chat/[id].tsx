@@ -14,6 +14,7 @@ import { supabase } from '../../lib/supabase';
 import { customerName, listingName } from '../../lib/names';
 import { colors, ui, SIDE, WIDE } from '../../lib/theme';
 import { PinLoader } from '../../components/PinLoader';
+import { IN_APP_BUYING, STORE_APP } from '../../lib/storeBilling';
 
 type Conv = Conversation & {
   services: { title: string; listed_as?: string | null } | null;
@@ -158,7 +159,7 @@ export default function Chat() {
                   )}
                   {/* No bookings yet: a gentle nudge at the moment it's useful (opens the Plan screen). */}
                   {canBook === false && (
-                    <Pressable onPress={() => router.push('/plan')} accessibilityLabel="Upgrade to bookings to book this customer"
+                    (!STORE_APP || IN_APP_BUYING) && <Pressable onPress={() => router.push('/plan')} accessibilityLabel="Upgrade to bookings to book this customer"
                       style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.blue, backgroundColor: '#EAF3FB' }}>
                       <Ionicons name="calendar-outline" size={16} color={colors.blue} />
                       <Text style={{ fontWeight: '700', color: colors.blue }}>Upgrade to book this customer</Text>

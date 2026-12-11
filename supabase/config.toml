@@ -429,3 +429,8 @@ verify_jwt = false
 
 [functions.payment-renewals]
 verify_jwt = false
+
+# Apple / Google subscriptions (v48): RevenueCat's server calls this, with no Servly login; the function
+# checks the secret RC_WEBHOOK_AUTH header itself.
+[functions.store-events]
+verify_jwt = false

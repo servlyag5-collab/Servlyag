@@ -12,6 +12,7 @@
   "exclude": [
     "node_modules",
     "supabase/functions",
-    "__tests__/cybersource.test.ts"
+    "__tests__/cybersource.test.ts",
+    "__tests__/store.test.ts"
   ]
 }

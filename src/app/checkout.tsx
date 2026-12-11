@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { router, useLocalSearchParams, type Href } from 'expo-router';
+import { Redirect, router, useLocalSearchParams, type Href } from 'expo-router';
+import { STORE_APP } from '../lib/storeBilling';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WideSplit } from '../components/WideSplit';
 import { TopBar } from '../components/Menu';
@@ -18,7 +19,12 @@ type T = { id: string; name: string; monthly_price: number; booking_included: bo
 const PAY_URL = process.env.EXPO_PUBLIC_PAY_URL;
 
 // Order summary for the plan chosen on the Plan screen, then on to the payment page.
-export default function Checkout() {
+// Phone apps (Apple / Google rules): no website payment there, so this screen sends them back to Plan.
+export default function CheckoutScreen() {
+  return STORE_APP ? <Redirect href="/plan" /> : <Checkout />;
+}
+
+function Checkout() {
   const { tier, booking, next } = useLocalSearchParams<{ tier: string; booking?: string; next?: string }>();
   const session = useSession();
   const [t, setT] = useState<T | null>(null);

@@ -9,7 +9,8 @@
     "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "com.servlyag.app",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "usesAppleSignIn": true
     },
     "android": {
       "package": "com.servlyag.app",
@@ -45,14 +46,18 @@
           "color": "#0072C6",
           "sounds": [
             "./assets/sounds/messages.mp3",
-            "./assets/sounds/updates.mp3"
+            "./assets/sounds/updates.mp3",
+            "./assets/sounds/messages.wav",
+            "./assets/sounds/updates.wav"
           ]
         }
       ],
       "expo-asset",
       "expo-image",
       "@sentry/react-native",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-apple-authentication"
     ],
     "experiments": {
       "typedRoutes": true

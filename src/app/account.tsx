@@ -10,6 +10,7 @@ import { TopBar } from '../components/Menu';
 import { LegalLinks } from '../components/LegalLinks';
 import { PhoneToggle } from '../components/PhoneToggle';
 import { AutoPay } from '../components/AutoPay';
+import { STORE_APP } from '../lib/storeBilling';
 import { PlanBanner } from '../components/PlanBanner';
 import { forgetThisDevice } from '../lib/push';
 import { setMode, useMode } from '../lib/mode';
@@ -28,6 +29,16 @@ type Me = { display_name: string; screen_name: string; bio: string; show_phone: 
 const label = { fontSize: 14, fontWeight: '700' as const, color: colors.ink, marginBottom: -4 };
 
 type Svc = { id: string; title: string; photos: string[]; photo_focus: unknown; price: number | null; price_from: boolean; city: string; village: string | null; active: boolean; paused: boolean; away?: boolean | null; away_back?: string | null };
+
+// Paid through Apple / Google (v48): they send the receipt.
+const isStorePay = (p: { provider?: string | null }) => p.provider === 'apple' || p.provider === 'google';
+
+// The receipt's "where it was paid" line (owner 2026-12-09), so EC$ and US$ receipts explain themselves.
+function paidWhere(p: Parameters<typeof receiptNumber>[0]) {
+  if (p.provider === 'apple') return 'Paid through the App Store · Apple emails the receipt';
+  if (p.provider === 'google') return 'Paid through Google Play · Google emails the receipt';
+  return `${STORE_APP ? 'Paid by card' : 'Paid on the Servly website'} · ${receiptNumber(p)}`;
+}
 
 export default function Account() {
   const session = useSession();
@@ -217,7 +228,7 @@ export default function Account() {
                   <Text style={{ fontSize: 16, fontWeight: '700', color: active ? colors.blue : colors.red }}>
                     {active ? planStatus(me.tiers?.name, me.plan_expires_at!, trialEnd) : 'No active plan. Customers cannot see your listings yet.'}
                   </Text>
-                  <AutoPay active={active} />
+                  {!STORE_APP && <AutoPay active={active} />}
                   <Pressable style={[ui.btn, ui.outline]} onPress={() => router.push('/plan')}><Text style={[ui.btnText, { color: colors.ink }]}>See plans</Text></Pressable>
                 </View>
 
@@ -230,12 +241,13 @@ export default function Account() {
                       <View style={{ flex: 1, gap: 2 }}>
                         <Text style={{ fontSize: 16, fontWeight: '800', color: colors.ink }}>{new Date(p.paid_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</Text>
                         <Text style={{ color: colors.muted, fontSize: 14 }}>{p.tiers?.name ?? p.tier_id}{p.booking_addon ? ' + bookings' : ''}{p.promo_code ? ` · ${p.promo_code}` : ''} · {money(p)}</Text>
-                        <Text style={{ color: colors.muted, fontSize: 12 }}>{receiptNumber(p)}</Text>
+                        {/* Where it was paid. The phone apps never point to the website (Apple / Google rules), so there it says "Paid by card". */}
+                        <Text style={{ color: colors.muted, fontSize: 12 }}>{paidWhere(p)}</Text>
                       </View>
-                      <Pressable style={[ui.btn, ui.outline, { height: 44, flexDirection: 'row', gap: 6 }]} onPress={() => getReceipt(p)}>
+                      {!isStorePay(p) && <Pressable style={[ui.btn, ui.outline, { height: 44, flexDirection: 'row', gap: 6 }]} onPress={() => getReceipt(p)}>
                         <Ionicons name="download-outline" size={18} color={colors.blue} />
                         <Text style={[ui.btnText, { color: colors.ink }]}>Download</Text>
-                      </Pressable>
+                      </Pressable>}
                     </View>
                   ))}
                   {!!payErr && <Text style={ui.error}>{payErr}</Text>}

@@ -37,6 +37,15 @@ Deno.serve(async (req) => {
       if (!isAdmin) return json({ error: 'Online payment opens on launch day, Thursday 7 January. Founding Businesses: use the code Servly sent you on the Plan screen.' }, 403);
     }
 
+    // Paying twice (v48): a merchant whose App Store / Google Play subscription is running and set to renew
+    // manages the plan there, not on the website.
+    const { data: storeSub } = await db.from('store_subscriptions').select('store,will_renew,status,expires_at')
+      .eq('merchant_id', user.id).maybeSingle();
+    if (storeSub && storeSub.will_renew && storeSub.status === 'active' && new Date(storeSub.expires_at) > new Date()) {
+      const where = storeSub.store === 'apple' ? 'the App Store' : 'Google Play';
+      return json({ error: `You pay for Servly through ${where}. Manage or cancel your plan there.` }, 409);
+    }
+
     // Card-testing protection (CyberSource's pre-live checklist, 2026-11-16): at most MAX_TRIES payment attempts
     // per account per hour. Real merchants never need more; fraudsters testing stolen cards do.
     const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();

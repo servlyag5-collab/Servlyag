@@ -130,6 +130,21 @@ Why this order: people trust a friend's recommendation over an ad (founding host
 usually need to see something a few times before acting (ads again to past visitors); a full price with "No booking
 fee" makes people more likely to book.
 
+## Making the ads (production plan, owner's OK 2026-12-06)
+- Host ads: upright phone videos of real founding hosts, 15-30 s ("I keep every dollar"); one comparison image
+  ("Booking sites take about EC$840. Servly Stay: EC$175", labelled as an example: 20 nights at EC$280, about 15%);
+  a WhatsApp Status picture; short TV and radio scripts. Use only what each host really said and experienced.
+- Guest ads: Google Search is text (headlines such as "Places to stay in Antigua, no booking fee") plus the area pages;
+  Facebook/Instagram use photos of real places with the full price for the nights.
+- Who: the owner can shoot it. Idea, not decided: free professional photos of their place for founding hosts (listing
+  photos and ads from one shoot). Keep the photography business and Servly separate on paper.
+- When, starting 6-8 weeks before Stay opens: weeks 1-2 sign founding hosts and get written permission; weeks 3-4 shoot
+  by area; week 5 edit 2-3 versions of each ad, write the Google ads, build the area pages; weeks 6-8 host ads, then
+  guest ads only once 20-30 places are live. Afterwards keep the version with the cheapest "Ask to book" requests.
+- Legal care: signed permission from everyone on camera and from each place's owner; never name another company or
+  show its logo; only claims that can be proved. The final ads wait for the approved Stay design; places and hosts
+  can be filmed earlier.
+
 ## Still to decide
 - Final plan prices (proposed ranges above); deposits and cancellations (host's own policy within Servly's rules); damage and disputes.
 - Company structure: one company with two brands (Servly AG, Servly Stay) is the first option to ask the lawyer
