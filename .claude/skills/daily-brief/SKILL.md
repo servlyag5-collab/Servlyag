@@ -17,11 +17,15 @@ know something, say "not sure, please confirm" instead of guessing. Never invent
    `git status --short`: work done since then and anything unsaved.
 4. `CLAUDE.md` sections "Not built yet" and "Important cautions" for priorities and rules.
 5. **Business numbers**, in this order of preference:
-   - If a Supabase tool/connector is available in this session, run the query in
-     `supabase/owner-daily-numbers.sql` (read only; never run anything that changes data).
+   - Use the read-only Supabase connection **supabase-servly-readonly** (owner set it up 2026-12-11: read-only,
+     Servly's project only) and its execute_sql tool to run `supabase/owner-daily-numbers.sql`. Never run
+     anything that changes data, even if a tool would allow it.
    - Otherwise, if the owner pasted the result of that query today, use it.
    - Otherwise, say numbers are not included and how to get them (one line: Supabase > SQL Editor >
      paste `supabase/owner-daily-numbers.sql` > Run > paste the table to Claude).
+5b. **Operations check (owner approved 2026-12-11):** with the same connection, run each numbered query in
+   `supabase/owner-daily-operations.sql` (queries 9 and 10 on Mondays only). Read only. If a query errors,
+   say which one in the brief and carry on; never edit data to make it work.
 6. **Database check:** run `npm run check:db` (read only; it uses the public anon key and changes
    nothing). It shows OK / NO for each database update from v18 on (v27 has no outside check; ask the owner). v21 is replaced by v24/v25, so
    its line is for information only.
@@ -57,6 +61,21 @@ Database: <"all updates installed (v18-<newest>)", or which one is MISSING and
           (if a NEW upgrade file exists in supabase/ that the check doesn't cover yet, say so and add
           one line for it to scripts/check-database.js)
 
+## Running Servly today
+(from the operations check; write "All quiet" for a part with nothing in it)
+- Support: each open ticket in one line (who, what they need, how long waiting) + a short DRAFT reply
+  for the owner to approve. Never send or save a reply yourself.
+- Reports: each open report (what, why) + a suggested action: leave it, hide it, or warn. The owner decides.
+- Customers waiting over 24 hours for a business: listing + hours, and a suggestion to nudge the business.
+- Money: failed or stopped monthly charges, any charge stuck on "charging" (blocks that merchant's
+  renewals: owner must check), unfinished payments from the last 3 days.
+- Coming up: plans ending in 3 days without auto-pay, trials ending in 7 days, with a ready-to-send
+  reminder message the owner can copy.
+- New listings: anything breaking the tag rules or Terms, missing photos, odd prices. Suggest, don't change.
+- Bookings today, and any still waiting for the customer.
+- Mondays: "searched but nothing found" (which businesses to recruit), top searches, listings with no
+  messages in 30 days.
+
 ## Watch out
 - ...   (risks: things blocking launch, unsaved work, Supabase free plan pausing, app-store
          billing rules, anything in "Important cautions" that matters now; omit if none)
@@ -72,6 +91,11 @@ Rules for the brief:
   unanswered about each.
 - Never name a merchant's tier in anything meant for customers.
 - No financial or investment advice; you can report numbers and point out trends.
+- Operations check: draft and suggest only. Never send messages, reply to tickets, resolve reports,
+  change plans, refund, hide or delete anything: the owner approves every action (owner's rule).
+- Privacy: don't copy phone numbers, emails or card details into the brief; names and listing titles are enough.
+- Spoken copy: give the Running Servly today part in a few short sentences (counts + the one thing that
+  needs the owner); put the drafts and details in the saved file.
 
 ## 3. Update the tracker (only with evidence)
 
