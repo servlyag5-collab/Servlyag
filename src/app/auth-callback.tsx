@@ -53,6 +53,11 @@ export default function AuthCallback() {
     })();
   }, []);
 
+  // Phones: while the sign-in finishes this screen is only a plain background (no logo bar, no spinner), so the
+  // step from Google back to the app looks like one smooth move (owner 2026-12-11: the in-between screens flickered).
+  // It only shows something if the person still needs a screen name or the sign-in failed.
+  if (Platform.OS !== 'web' && needName === null && !msg) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+
   return (
     <SafeAreaView style={ui.screen}>
       <ScrollView contentContainerStyle={ui.page}>

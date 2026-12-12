@@ -65,7 +65,7 @@ function RootLayout() {
           <Stack.Screen name="business/[id]" />
           <Stack.Screen name="login" />
           <Stack.Screen name="reset-password" />
-          <Stack.Screen name="auth-callback" />
+          <Stack.Screen name="auth-callback" options={{ animation: 'none' }} />
           <Stack.Screen name="reviews/[merchantId]" />
           <Stack.Screen name="privacy" />
           <Stack.Screen name="terms" />
